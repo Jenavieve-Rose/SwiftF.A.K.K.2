@@ -1,0 +1,466 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		2073B9731C5D49C23A8A13C3 /* NOTICE in Resources */ = {isa = PBXBuildFile; fileRef = ECBEF0ACB2BA181AF3ED9E87 /* NOTICE */; };
+		43AF7775D4A8999A9F5DFB6B /* NOTICE in Resources */ = {isa = PBXBuildFile; fileRef = ECBEF0ACB2BA181AF3ED9E87 /* NOTICE */; };
+		59FC18D0339896CA3D4CA09F /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 89906A16E45660407EA1CECE /* LICENSE */; };
+		832B9F7B306DDCC87F3C7CC5 /* SwiftFAKK2App.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2759428B57677C32A798426 /* SwiftFAKK2App.swift */; };
+		A3D81C5C5AEBFA4158B9649D /* FAKKEditorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA970D6A7E6E2D3DBD4642AA /* FAKKEditorApp.swift */; };
+		A75D2CA99A1792AD85F126DB /* LICENSE in Resources */ = {isa = PBXBuildFile; fileRef = 89906A16E45660407EA1CECE /* LICENSE */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		331D07A6A05B65DCF13B8CA0 /* Engine */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Engine; path = Engine; sourceTree = SOURCE_ROOT; };
+		3538AC379AA7B3B43DD054B0 /* SwiftFAKK2.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SwiftFAKK2.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		89906A16E45660407EA1CECE /* LICENSE */ = {isa = PBXFileReference; path = LICENSE; sourceTree = "<group>"; };
+		C2759428B57677C32A798426 /* SwiftFAKK2App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwiftFAKK2App.swift; sourceTree = "<group>"; };
+		E37859255B1059ACF96FAF13 /* FAKKEditor.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FAKKEditor.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		EA970D6A7E6E2D3DBD4642AA /* FAKKEditorApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FAKKEditorApp.swift; sourceTree = "<group>"; };
+		ECBEF0ACB2BA181AF3ED9E87 /* NOTICE */ = {isa = PBXFileReference; path = NOTICE; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		54F4B897293C2177153F3D71 /* Editor */ = {
+			isa = PBXGroup;
+			children = (
+				EA970D6A7E6E2D3DBD4642AA /* FAKKEditorApp.swift */,
+			);
+			path = Editor;
+			sourceTree = "<group>";
+		};
+		56B8068305678F447C5E1898 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				C2759428B57677C32A798426 /* SwiftFAKK2App.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		C79D0598BB0DDFDDC9E681F7 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				E37859255B1059ACF96FAF13 /* FAKKEditor.app */,
+				3538AC379AA7B3B43DD054B0 /* SwiftFAKK2.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		D4C23769483522674FB895C6 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				331D07A6A05B65DCF13B8CA0 /* Engine */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		DEFB6AC4265E7A28A47039AB = {
+			isa = PBXGroup;
+			children = (
+				56B8068305678F447C5E1898 /* App */,
+				54F4B897293C2177153F3D71 /* Editor */,
+				D4C23769483522674FB895C6 /* Packages */,
+				89906A16E45660407EA1CECE /* LICENSE */,
+				ECBEF0ACB2BA181AF3ED9E87 /* NOTICE */,
+				C79D0598BB0DDFDDC9E681F7 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		78E076331560EBE67DC629D6 /* FAKKEditor */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8D33A6F37509EB50D3B0254F /* Build configuration list for PBXNativeTarget "FAKKEditor" */;
+			buildPhases = (
+				BAD43BC3016B1753FE657E6B /* Sources */,
+				580D77E07787836ED9EE0871 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FAKKEditor;
+			packageProductDependencies = (
+			);
+			productName = FAKKEditor;
+			productReference = E37859255B1059ACF96FAF13 /* FAKKEditor.app */;
+			productType = "com.apple.product-type.application";
+		};
+		C455DDA34E4FFDE12BF382A8 /* SwiftFAKK2 */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 864F6DDDD440AF95029F944F /* Build configuration list for PBXNativeTarget "SwiftFAKK2" */;
+			buildPhases = (
+				203845F00ABB5E544A26511F /* Sources */,
+				F32F855D3BB9FA0CAA62A4C2 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SwiftFAKK2;
+			packageProductDependencies = (
+			);
+			productName = SwiftFAKK2;
+			productReference = 3538AC379AA7B3B43DD054B0 /* SwiftFAKK2.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		48AF7A53259EF21DFC9623F1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					78E076331560EBE67DC629D6 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+					C455DDA34E4FFDE12BF382A8 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Manual;
+					};
+				};
+			};
+			buildConfigurationList = 0C638067F97FC5513D43374E /* Build configuration list for PBXProject "SwiftFAKK2" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = DEFB6AC4265E7A28A47039AB;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				8EEB49564E7DBE0890C92949 /* XCLocalSwiftPackageReference "Engine" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C79D0598BB0DDFDDC9E681F7 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C455DDA34E4FFDE12BF382A8 /* SwiftFAKK2 */,
+				78E076331560EBE67DC629D6 /* FAKKEditor */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		580D77E07787836ED9EE0871 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				59FC18D0339896CA3D4CA09F /* LICENSE in Resources */,
+				2073B9731C5D49C23A8A13C3 /* NOTICE in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F32F855D3BB9FA0CAA62A4C2 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A75D2CA99A1792AD85F126DB /* LICENSE in Resources */,
+				43AF7775D4A8999A9F5DFB6B /* NOTICE in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		203845F00ABB5E544A26511F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				832B9F7B306DDCC87F3C7CC5 /* SwiftFAKK2App.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BAD43BC3016B1753FE657E6B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A3D81C5C5AEBFA4158B9649D /* FAKKEditorApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		2C1A7C1E8F36494384E3D001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Part of SwiftF.A.K.K.². GPL-2.0-or-later; see LICENSE and NOTICE.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.swiftfakk2.FAKKEditor;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		4F3E06CE7C0198B64F64BB09 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Part of SwiftF.A.K.K.². GPL-2.0-or-later; see LICENSE and NOTICE.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.swiftfakk2.FAKKEditor;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		7FCE609A2CBCD2186A1C5049 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "SwiftF.A.K.K.²";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.action-games";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Based on Heavy Metal: F.A.K.K.² by Ritual Entertainment and Quake III Arena by id Software. GPL-2.0-or-later; see LICENSE and NOTICE.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.swiftfakk2.SwiftFAKK2;
+				PRODUCT_NAME = SwiftFAKK2;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		B0C1BBF0ABB716091DD8A496 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "SwiftF.A.K.K.²";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.action-games";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "Based on Heavy Metal: F.A.K.K.² by Ritual Entertainment and Quake III Arena by id Software. GPL-2.0-or-later; see LICENSE and NOTICE.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = org.swiftfakk2.SwiftFAKK2;
+				PRODUCT_NAME = SwiftFAKK2;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		E810E787701636B3C1DB36AA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_STRICT_MEMORY_SAFETY = YES;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+				SWIFT_UPCOMING_FEATURE_INFER_ISOLATED_CONFORMANCES = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_UPCOMING_FEATURE_NONISOLATED_NONSENDING_BY_DEFAULT = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		FD7B209C614AF68CB274EAE2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_STRICT_MEMORY_SAFETY = YES;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = YES;
+				SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY = YES;
+				SWIFT_UPCOMING_FEATURE_INFER_ISOLATED_CONFORMANCES = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_UPCOMING_FEATURE_NONISOLATED_NONSENDING_BY_DEFAULT = YES;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0C638067F97FC5513D43374E /* Build configuration list for PBXProject "SwiftFAKK2" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E810E787701636B3C1DB36AA /* Debug */,
+				FD7B209C614AF68CB274EAE2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		864F6DDDD440AF95029F944F /* Build configuration list for PBXNativeTarget "SwiftFAKK2" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B0C1BBF0ABB716091DD8A496 /* Debug */,
+				7FCE609A2CBCD2186A1C5049 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		8D33A6F37509EB50D3B0254F /* Build configuration list for PBXNativeTarget "FAKKEditor" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2C1A7C1E8F36494384E3D001 /* Debug */,
+				4F3E06CE7C0198B64F64BB09 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		8EEB49564E7DBE0890C92949 /* XCLocalSwiftPackageReference "Engine" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Engine;
+		};
+/* End XCLocalSwiftPackageReference section */
+	};
+	rootObject = 48AF7A53259EF21DFC9623F1 /* Project object */;
+}

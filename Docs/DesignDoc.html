@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SwiftF.A.K.K.² Design</title>
+<meta name="description" content="The SwiftF.A.K.K.² design document: the plan for porting Heavy Metal: F.A.K.K.² to Swift 6.4 on Apple Silicon Macs, built on SwiftQuake3 with a reference build as the oracle. Read the goals, standards, architecture and test rule, then tick the chunk, test and audit checkboxes of nineteen phases and five tool tracks; ticks and section edits save to the page. A sidebar shows progress per phase. Also a porting roadmap and engineering checklist.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style id="page-style">/* Layout: a working plan. Sticky phase index on the left (top on phones), sections on the right;
+   every chunk, test and audit item is a checkbox row. Same layout as the SwiftQuake3 design document. */
+:root {
+  --bg: #f7f6f6;
+  --surface: #ffffff;
+  --ink: #1d1b1f;
+  --muted: #625c66;
+  --rule: #e0dcdf;
+  --accent: #a3195b;      /* Heavy Metal magenta: ids, links, focus */
+  --accent-soft: #f8e1ec;
+  --done: #1f7a4d;
+  --done-soft: #e1f2e8;
+  --code-bg: #f0edef;
+  --font-display: "Space Grotesk", "Avenir Next", system-ui, sans-serif;
+  --font-body: "Inter", -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161316; --surface: #1f1b1f; --ink: #ece8ec; --muted: #a9a1ac; --rule: #383139;
+    --accent: #f27ab3; --accent-soft: #3d2030; --done: #5fd19a; --done-soft: #19352a; --code-bg: #2a242a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161316; --surface: #1f1b1f; --ink: #ece8ec; --muted: #a9a1ac; --rule: #383139;
+  --accent: #f27ab3; --accent-soft: #3d2030; --done: #5fd19a; --done-soft: #19352a; --code-bg: #2a242a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { color-scheme: light; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 64px; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 36px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; letter-spacing: -0.01em; margin: 0; }
+h1 { font-size: 2.1rem; line-height: 1.15; }
+h2 { font-size: 1.45rem; line-height: 1.25; }
+h3 { font-size: 1.02rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+.md h3 { margin-top: 1.4em; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--font-mono); font-size: 0.86em; }
+code { background: var(--code-bg); padding: 0.08em 0.35em; border-radius: 4px; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* index */
+.index { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); align-self: start; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 32px); overflow-y: auto; }
+@media (max-width: 860px) { .index { position: static; max-height: none; } }
+.totals { display: grid; gap: 6px; padding: 14px; background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; }
+.totals .row { display: flex; justify-content: space-between; font-size: 0.86rem; font-variant-numeric: tabular-nums; }
+.bar { height: 6px; background: var(--rule); border-radius: 3px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--done); }
+.nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 0.88rem; }
+.nav a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; color: var(--ink); text-decoration: none; padding: 5px 8px; border-radius: 6px; }
+.nav a:hover { background: var(--code-bg); }
+.nav .count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nav .count.full { color: var(--done); }
+.nav .phase a { font-weight: 500; }
+.controls { display: flex; flex-direction: column; gap: 8px; font-size: 0.86rem; }
+.toggle { display: flex; gap: 8px; align-items: center; }
+.status { font-size: 0.8rem; padding: 6px 10px; border-radius: 6px; background: var(--code-bg); color: var(--muted); }
+.status[data-kind="saved"] { background: var(--done-soft); color: var(--done); }
+.status[data-kind="error"] { background: var(--accent-soft); color: var(--accent); }
+
+/* main */
+main { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.hero { display: flex; flex-direction: column; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--rule); }
+.eyebrow { font-family: var(--font-mono); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+section.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0; scroll-margin-top: 16px; }
+@media (max-width: 520px) { section.card { padding: 18px 14px; } }
+.sec-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.sec-head .meta { font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.btn { border: 1px solid var(--rule); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 4px 12px; font-size: 0.84rem; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn.quiet { border-color: transparent; color: var(--muted); }
+.btn[disabled] { opacity: 0.5; cursor: default; }
+.md { min-width: 0; }
+.md > :first-child { margin-top: 0; }
+.md > :last-child { margin-bottom: 0; }
+.md p, .md li { max-width: 72ch; }
+.md table { border-collapse: collapse; font-size: 0.88rem; width: 100%; }
+.md th, .md td { border-bottom: 1px solid var(--rule); padding: 6px 8px; text-align: left; vertical-align: top; }
+.md th { font-weight: 600; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.scroll { overflow-x: auto; max-width: 100%; }
+.md pre { background: var(--code-bg); padding: 12px; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; }
+.md pre code { background: none; padding: 0; }
+
+/* layer diagram: one row per layer, each layer depends only on the rows below it */
+.layers { display: flex; flex-direction: column; gap: 0; margin: 0; }
+.layer { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: stretch; padding: 10px 0; }
+.layer + .layer { border-top: 1px dashed var(--rule); position: relative; }
+.layer + .layer::before { content: "\2193  depends on"; position: absolute; top: -0.72em; left: 96px; margin-left: 12px; padding: 0 8px; background: var(--surface); color: var(--muted); font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.04em; }
+.layer-name { font-family: var(--font-display); font-weight: 600; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); padding-top: 8px; }
+.layer-mods { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px; }
+.mod { border: 1px solid var(--rule); border-radius: 8px; padding: 8px 10px; background: var(--bg); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mod b { font-family: var(--font-mono); font-size: 0.8rem; font-weight: 600; overflow-wrap: anywhere; }
+.mod span { font-size: 0.8rem; color: var(--muted); }
+.layers-caption { font-size: 0.84rem; color: var(--muted); margin: 8px 0 0; }
+@media (max-width: 520px) { .layer { grid-template-columns: minmax(0, 1fr); } .layer + .layer::before { left: 0; margin-left: 0; } }
+
+/* checklists */
+.list { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--rule); }
+.item { display: grid; grid-template-columns: 22px 64px minmax(0, 1fr); gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--rule); align-items: start; }
+@media (max-width: 520px) { .item { grid-template-columns: 22px minmax(0, 1fr); } .item .id { grid-column: 2; } .item .body { grid-column: 2; } }
+.item input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--done); }
+.item .id { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); padding-top: 2px; font-variant-numeric: tabular-nums; }
+.item .body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.item .when { font-size: 0.84rem; color: var(--muted); }
+.item.done .task { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--rule); }
+.item.done .id { color: var(--done); }
+.list-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.list-head .meta { font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
+.empty-note { font-size: 0.86rem; color: var(--muted); padding: 8px 2px; }
+
+/* editing */
+textarea, .edit-row input { width: 100%; font-family: var(--font-mono); font-size: 0.84rem; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 6px; padding: 8px; }
+textarea { min-height: 220px; resize: vertical; line-height: 1.5; }
+.edit-row { display: grid; grid-template-columns: 76px minmax(0, 2fr) minmax(0, 1.4fr) auto; gap: 6px; align-items: start; padding: 6px 0; border-bottom: 1px solid var(--rule); }
+@media (max-width: 640px) { .edit-row { grid-template-columns: minmax(0, 1fr) auto; } }
+.edit-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.notice { font-size: 0.86rem; color: var(--muted); }
+@media (prefers-reduced-motion: no-preference) { .bar > i { transition: width 0.3s ease; } }
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><main><p class="notice">Loading the design document…</p></main></div></div>
+<script type="application/json" id="state">{"schema": 1, "title": "SwiftF.A.K.K.² — Design Document", "intro": "**A ground-up Swift 6.4 port of Ritual Entertainment's *Heavy Metal: F.A.K.K.²* for Apple Silicon Macs, built on SwiftQuake3, with a reference build as the oracle**\n\n| | |\n| --- | --- |\n| Document version | 2.0 (18 December 2026): every open question settled by the owner (D1–D16); each phase tests only what it completed |\n| Status | Planned. Phase 0 starts when the owner says go |\n| Repository | [Jenavieve-Rose/SwiftF.A.K.K.2](https://github.com/Jenavieve-Rose/SwiftF.A.K.K.2), cloned into `Developer/SwiftFAKK2_Mac/` |\n| Basis | SwiftQuake3 at `4fb5502`, forked (D3) |\n| Oracle | The reference build at `f9855bd`, built as a reference with capture patches |\n\n**What this page is.** The plan and the checklist. Phases 0–18 lead to 1.0. Tracks C, V, K, L and E are the authoring tools; they land alongside the port and never hold up 1.0. Every chunk, test and audit row is a checkbox; ticks save to the page.", "sections": [{"id": "1-summary", "kind": "prose", "title": "1. Summary", "md": "SwiftF.A.K.K.² is a native Swift port of *Heavy Metal: F.A.K.K.²*. It reuses SwiftQuake3's engine where F.A.K.K.² shares Quake III's design, and it ports Ritual's game code to Swift by hand.\n\n**F.A.K.K.² has no bytecode.** The retail game is native `gamex86.dll` and `cgamex86.dll`; the paks hold no `.qvm`, and menus are `.urc` files drawn by the engine's `uilib`. So SwiftQuake3's \"run the retail bytecode first\" step has no counterpart. What ships as data, and runs unmodified, is the Morpheus scripts (100 `.scr` files in `pak0`), the TIKI model files and the URC menus. They run on a native Swift `fgame` and `cgame` (D1).\n\n**The size of the job.** Ritual's game is about 180,700 lines of C++: `fgame` 134,562, `cgame` 25,168, `shared` 21,015 (measured 18 December 2026). A translator generates the regular parts: 212 classes, 1,212 events, 1,406 response entries and 176 `Archive` bodies. Behaviour is ported by hand, file by file, against recorded runs of the reference.\n\n**How it is proven.** Game state matches the reference bit for bit (`statehash`, archives, script traces); frames and sound match within stated tolerances (D11). Saves load and save both ways with retail and the reference (D10).\n\n**What the owner does next.** Say go for Phase 0."}, {"id": "2-goals", "kind": "prose", "title": "2. Goals, contract and non-goals", "md": "### 2.1 Goals\n\n* Play the whole retail campaign on an Apple Silicon Mac, from either retail disc, with the original data unmodified.\n* Keep every SwiftQuake3 rule (§5): Swift 6.4 strict, Apple frameworks only, Metal 4, PHASE, actors, gated phases with audits.\n* Match the reference's game state bit for bit, and its frames and sound within tolerance.\n* Ship Ritual's authoring tools as Swift tools: a map editor and compiler, a TIKI viewer, a lip-sync tool, and a script and shader checker.\n\n### 2.2 The contract\n\n* **No C++ in any build,** Debug included (D1). Comparison with the reference is always out of process.\n* **GPL-2.0-or-later throughout,** game modules included (D12). The README credits Ritual's SDK as the source of the game code.\n* **SwiftUI only for the editor, the tools and the app's launcher and settings** (D13). In-game menus and the HUD are the retail `.urc` layouts.\n* **AudioToolbox** joins the allow-list for MP3 (D14).\n\n### 2.3 Non-goals\n\n* Network play, dedicated servers, the server browser.\n* Windows, Linux or Intel Macs.\n* Running the original DLLs in any form.\n* New game content, or changes to Ritual's design beyond the fixes recorded in the reference's deviation log."}, {"id": "3-carry-over", "kind": "prose", "title": "3. What carries over from SwiftQuake3", "md": "SwiftQuake3 is forked at `4fb5502` (D3). Each copied file is listed in `Docs/UPSTREAM.md` with its source commit; `Scripts/check-upstream.sh` reports drift.\n\n| SwiftQuake3 module (lines) | In SwiftF.A.K.K.² |\n| --- | --- |\n| Foundation (2.7k), Commands (2.2k) | Kept; F.A.K.K.² cvars and commands added (Phase 1) |\n| FileSystem (2.6k) | Kept; F.A.K.K.² search path and disc layouts (Phase 2) |\n| Assets (6.9k) | Images and ZIP kept; BSP12, shaders, TIKI, sound and URC formats new (Phases 3, 5) |\n| Collision (2.8k) | Structure kept; BSP12 and terrain new (Phase 4) |\n| Networking (3.7k) | Bit stream and Huffman kept; loopback only (Phase 6) |\n| Server (10.8k), Client (10.0k) | Structure kept; F.A.K.K.² game and cgame boundaries (Phases 7, 11) |\n| MetalRenderer (24.8k) | Device, pacing, materials kept; Ritual shaders, terrain, skeletal models, Ghost new (Phases 12–14) |\n| Audio (3.9k) | `AudioActor` and PHASE kept; aliases, moods, lip-sync new (Phase 15) |\n| Host (1.8k) | Kept; launcher in SwiftUI (Phases 16, 17) |\n| VM (3.8k), BotLibrary (22.9k), Game (60.7k) | **Not used.** F.A.K.K.² has no bytecode and no bots; its game is Ritual's |\n\nKept decisions from SwiftQuake3: D-1 (macOS 27, arm64), D-2, D-3, D-4, D-7 (XcodeGen), D-8, D-9 (widescreen in the engine, `ui_scale`), D-11 (actors), D-12 (PHASE reverb and occlusion on), D-14 (this page is the source of truth), D-17 to D-24 (rendering techniques). Dropped: D-5 and D-16 (bytecode), D-10, D-13 and D-15 (network play)."}, {"id": "4-starting-point", "kind": "prose", "title": "4. Starting point: what F.A.K.K.² asks of a Swift port", "md": "| Part of F.A.K.K.² | What it asks of the port |\n| --- | --- |\n| BSP version 12 with LOD terrain | New reader, collision, tessellation and compiler support |\n| TIKI (`.tik`, `.cik`), SKB/SKA skeletal, TAN vertex models | A model system with bone controllers and frame commands that drive game and client events |\n| Ritual's class and event system | 212 classes and 1,212 named events with argument specs; the scripts call them by name |\n| Morpheus scripts | Threads, labels, waits, variables; 100 retail scripts must compile and run unmodified |\n| Archiver | Saves are object streams; byte-identical archives are the strongest oracle there is |\n| Ghost particles, beams, swipes | Client-side effects driven by TIKI commands |\n| `uilib` and URC menus | An engine-side widget system drawing retail layout files |\n| Sound aliases, `.mus` moods, `.lip` lip-sync | Ritual's sound rules on PHASE; MP3 via AudioToolbox |\n| Single player only | Loopback networking; no bots |"}, {"id": "5-standards", "kind": "prose", "title": "5. Engineering standards", "md": "All of SwiftQuake3's engineering standards apply unchanged. In short:\n\n### 5.1 Language and compiler\n\n* Swift 6.4, Swift 6 language mode in every target, `ExistentialAny`, `MemberImportVisibility`, `InferIsolatedConformances`, `NonisolatedNonsendingByDefault`.\n* Strict memory safety; `unsafe` only in the files that hand bytes to Metal or PHASE, each with a comment.\n* Warnings are errors; `swift format lint --strict` is clean.\n* Value types by default; typed throws on every decoder; `Sendable` across isolation boundaries.\n* **One exception for F.A.K.K.²:** Ritual's class hierarchy (`Listener` → `Entity` → `Sentient` → `Player`, and the rest) stays an open class hierarchy, because the event system dispatches through it. Every other class is `final`.\n\n### 5.2 Naming and structure\n\n* Full words; argument labels read as sentences. Ritual's own vocabulary stays where modders know it: `TIKI`, `statemap`, `archetype`, `Listener`, event names.\n* One primary type per file; files under about 300 lines, functions under about 40. `actor.cpp`, `player.cpp` and `cg_commands.cpp` are split by concern.\n* Full Quick Help documentation comments on every declaration. Generated event tables carry Ritual's own doc strings as Quick Help.\n* Comments citing original behaviour name Ritual's file (`// actor.cpp: Actor::Think`) or id's.\n* Translator output (D2) is committed and held to every rule.\n\n### 5.3 Replacing C++ idioms\n\n| Ritual C++ | SwiftF.A.K.K.² |\n| --- | --- |\n| `CLASS_DECLARATION` and `ResponseDef` tables | Generated `ClassRegistry` entries and response tables |\n| `Event EV_X( \"name\", flags, \"spec\", ... )` | Generated `EventDefinition` values with typed argument specs |\n| `Container\u003cT>`, 1-based | `Array` with named one-based accessors at the archive boundary |\n| `str` | `String` |\n| `Vector` class | `SIMD3\u003cFloat>` with the C's operation order |\n| `SafePtr\u003cT>` | Typed entity handles checked on use |\n| `gi.` and `cgi.` import tables | `GameEngine` and `ClientGameEngine` protocols |\n| `#define` flags | `OptionSet`s |\n| `assert` and `gi.Error` | Typed throws, caught once per frame |\n\n### 5.4 Errors\n\nDecoders throw `MalformedDataError(file:section:offset:reason:)`. Script errors name the script, line and thread. Nothing read from a pak, a save or a script can crash the app.\n\n### 5.5 Tests\n\nSwift Testing only. Tags: `.retailData`, `.parity`, `.gpu`, `.long`. Synthetic fixtures are built in the test. Every parallel stage is tested with `com_parallel 0` and `1`. Each gate runs its tests once under Thread Sanitizer. Which tests run is set by §7.3."}, {"id": "6-architecture", "kind": "prose", "title": "6. Architecture", "md": "Single player: the server and client run in one process over loopback, as in SwiftQuake3.\n\n```layers\nApps | SwiftFAKK2: the game app, SwiftUI launcher | FAKKEditor: map editor, compiler, TIKI viewer, lip-sync windows | fakktool: command-line tools\nHost | Host: main loop, window, input, lifecycle\nGame | FAKKGame: Ritual's fgame in Swift | FAKKClientGame: Ritual's cgame in Swift | FAKKInterface: uilib and URC menus\nShared game | FAKKGameShared: class registry, events, archiver, scripts, pmove\nEngine | Server: world, snapshots, GameModule | Client: prediction, cgame bridge | MetalRenderer: Metal 4 | Audio: PHASE\nData | Collision: BSP12, terrain | FAKKTiki: TIKI, SKB/SKA, TAN | Assets: BSP12, shaders, sounds, URC | Networking: loopback\nBase | FileSystem: paks, search path | Commands: cvars, commands | Foundation: binary reading, maths, errors\n```\n\n**Actors.** `ServerActor` runs the game frame; `ClientActor` runs prediction and the cgame; `RenderActor` and `AudioActor` consume immutable frames. Parallel stages (traces, skinning, light compile) must give the same output with `com_parallel 0` and `1`.\n\n**The game boundary.** `GameModule` replaces `game_export_t`; `GameEngine` replaces `game_import_t`. The cgame has the same pair. A Swift `TestGame` exercises the boundary in Phase 7, before Ritual's game exists."}, {"id": "7-work", "kind": "prose", "title": "7. How the work is run: phases, the test rule, gates, audits", "md": "### 7.1 Phases and tracks\n\nEvery phase is split into chunks numbered `P.N`. A chunk is one reviewable change: it names its files and types and what done means.\n\n| Phase | Delivers | Depends on |\n| --- | --- | --- |\n| [0 · Project foundation](#phase-0) | Repository, package, scripts, reference | — |\n| [1 · Core runtime](#phase-1) | Commands, cvars, Ritual maths, random | 0 |\n| [2 · File system and PK3](#phase-2) | Search path, both discs, write root | 1 |\n| [3 · Game data](#phase-3) | BSP12, images, shaders, fonts, sounds, URC, save headers | 2 |\n| [4 · Collision](#phase-4) | Traces, terrain, visibility | 3 |\n| [5 · TIKI and animation](#phase-5) | TIKI, SKB/SKA, TAN, tags, `.cik` | 3 |\n| [6 · Network messages](#phase-6) | Field tables, deltas, loopback | 1 |\n| [7 · Server and game boundary](#phase-7) | World, snapshots, `GameModule`, `TestGame` | 4, 5, 6 |\n| [8 · Native game I](#phase-8) | Translator, classes, events, archiver, scripts, world | 7 |\n| [9 · Native game II](#phase-9) | Player, weapons, items, cameras | 8 |\n| [10 · Native game III](#phase-10) | Actors, navigation, saves | 9 |\n| [11 · Client and cgame](#phase-11) | Prediction, cgame, replays | 10 |\n| [12 · Renderer I](#phase-12) | Metal 4, shaders, 2D | 3 (alongside 8–11) |\n| [13 · Renderer II](#phase-13) | World, terrain, sky, fog | 12 |\n| [14 · Renderer III](#phase-14) | TIKI models, Ghost, effects | 5, 13 |\n| [15 · Audio on PHASE](#phase-15) | Aliases, spatial sound, moods, lip-sync | 3 (alongside 8–11) |\n| [16 · Interface](#phase-16) | `uilib`, menus, HUD, launcher | 12 |\n| [17 · Playable game](#phase-17) | Host, input, cinematics, saves in menus | 11, 14, 15, 16 |\n| [18 · Campaign and release](#phase-18) | Campaign walk, soak, performance, 1.0 | 17 |\n| [C · Map compiler](#track-c) | `fakktool compile` | 4 |\n| [V · TIKI viewer](#track-v) | Editor window | 14 |\n| [K · Script and shader checker](#track-k) | `fakktool check` | 8, 12 |\n| [L · Lip-sync tool](#track-l) | `.lip` generation | 15 |\n| [E · Map editor](#track-e) | `FAKKEditor` | 14, C, K |\n\nPhases 12–16 run alongside 8–11 by replaying draw and sound call streams captured from the reference (D4). No phase of 0–18 depends on a track.\n\n### 7.2 Test layers\n\n| Layer | What it proves | Runs |\n| --- | --- | --- |\n| Unit | One type's contract against synthetic bytes | With its phase |\n| Fixture | Behaviour against pinned captures and goldens | With its phase |\n| Retail | Retail files decode; counts match the census | With its phase, when data is present (`.retailData`) |\n| Parity | Swift equals the reference bit for bit, or within tolerance | `parity.sh --phase N` (`.parity`) |\n| Render parity | Stage maths within 1/255; frames with mean error ≤ 2/255 and 99% of pixels within 8/255 | `.gpu`, on the project's Mac |\n| Long | Campaign walk, soak, all-maps sweeps | Only in the phase whose chunk it is, once; otherwise only when the owner asks (`.long`) |\n\n**The reference.** `Reference/` builds the reference at `f9855bd` for arm64 with `-ffp-contract=off`. Capture patches in `Reference/patches` fix the clock and seeds and add per-frame entity dumps, script-thread traces, per-frame archives, and renderer and sound call streams. They are never committed to the reference repository. Where the reference differs from Ritual's code, retail artefacts decide; each known difference is listed in `Reference/DIFFERENCES.md`.\n\n### 7.3 The test rule: each phase tests only what it completed (owner, 18 December 2026)\n\nThis prevents test creep and long runs.\n\n* **A phase's suite covers only that phase's chunks.** Every test row starts with the chunk it proves. No row re-proves an earlier phase, and none tests a later one.\n* **A gate runs only the phase's own tests:** the test files added or changed since the last `Phase N:` commit. Earlier phases' tests run only with `verify.sh --all`, when the owner asks.\n* **No long tests by default.** Each test aims to finish in seconds. Anything long is tagged `.long` and is never part of a gate unless that phase's own chunk is that long test (Phase 18), and then it runs once.\n* **Deferred tests** are `.disabled(\"Needs Phase N\")` with a ledger row; they run at Phase N's gate, not before.\n* **Parity** is scoped too: `parity.sh --phase N` checks only phase N's captures.\n* The standing rules hold: no test suites and no fly-throughs unless the owner asks.\n\n### 7.4 The gate rule\n\n1. Implement the phase's chunks; tick each when its code and tests are in.\n2. Run `Scripts/verify.sh`: lint, imports, project check, Debug and Release builds, then the phase's tests once optimised and once under Thread Sanitizer.\n3. Run the standard audit (7.5) and the phase's own audit rows; fix what they find; re-run step 2.\n4. Tick every row with its evidence, and write `Docs/audit-phaseN.md`.\n5. Refresh `Docs/DesignDoc.html` from this page, update the working notes, and commit `Phase N: \u003cname>` after the owner confirms. Push only when the owner says.\n\n### 7.5 Standard audit (S1–S10), at the end of every phase and track\n\n| Id | Check |\n| --- | --- |\n| S1 | Swift 6 mode, zero warnings, Debug and Release, arm64 |\n| S2 | `swift format lint --strict` clean |\n| S3 | No force unwraps, `try!`, `fatalError`, `@unchecked Sendable`, `nonisolated(unsafe)` outside tests without a justifying comment |\n| S4 | No C idioms (§5.3) |\n| S5 | Names read as intent |\n| S6 | Files under about 300 lines, functions under about 40 |\n| S7 | Decoders bounds-check; errors name file, section and offset |\n| S8 | Tests cover success, malformed input and boundaries, **and prove only this phase's chunks**; the ledger is current |\n| S9 | SPDX header on every file; no retail bytes committed |\n| S10 | Apple frameworks only; every `import` on the allow-list; behaviour comments cite Ritual or id files |"}, {"id": "8-oracles", "kind": "prose", "title": "8. Oracles", "md": "In priority order:\n\n1. **Retail artefacts:** the paks, retail saves (`tests/oracle/retail-saves.txt`), `.cik` caches, shipped `.lip` files, and retail BSPs next to their `.map` sources (`swamp1`, `homes2evil`).\n2. **Ritual's SDK and docs:** the game source in the SDK's `game` folder, the HMF2 Radiant PDFs (TIKI QuakeEd specs, Sound System, Event Spec, GUI, Ghost), and the ÜberTools GDK docs.\n3. **The reference build:** Ritual's game code on a C++ engine, with capture hooks (`statehash`, `replay_record` and `replay_play`, `sv_seed`, `sv_manualframes` and `runframes`, `tikidump`, `clientstate`, `ui_currentmenu`, `snd_voices`, `s_show`, `s_liptrace`), its goldens in `tests/golden`, and `fakkview` scripted cameras at 1280×720.\n4. **id's source and SwiftQuake3,** for the parts F.A.K.K.² inherits unchanged.\n\n**Sources on the owner's disk:**\n\n* `~/Documents/Game Design/Ritual Entertainment/Engine and Tools/ÜberTools/`: the EF2 ÜberRadiant install, HMF2 Radiant with 21 PDFs and 38 `.map` sources, and `fakk 2 for ef2 radient.txt` (a `games.ini` for F.A.K.K.²).\n* `FAKK2_Mac/Development_Kit_UberTools_GDK_1_0_0.exe`, unpacked for inventory (never run) into `FAKK2_Mac/UberTools-GDK-1.0.0/` (Appendix B)."}, {"id": "9-tools", "kind": "prose", "title": "9. Tools and authoring", "md": "| Tool | Form | Lands | Comes from |\n| --- | --- | --- | --- |\n| `fakktool game-tables` | Command | Phase 8 | New: the translator (D1, D2) |\n| `fakktool assets` (census, verify, saves) | Command | Phases 2–3, 10 | The reference's `fakkassets` |\n| `fakktool view` | Command | Phase 13 | The reference's `fakkview` |\n| `fakktool pmove-replay` | Command | Phase 8 | The reference's `fakkpmovereplay` |\n| `fakktool compile` | Command, editor | Track C | id's q3map, extended (D7) |\n| `fakktool check` | Command, editor | Track K | The reference's script and shader reports |\n| TIKI viewer | Editor window | Track V | Ritual's tools, rebuilt |\n| Lip-sync | Editor window, command | Track L | Ritual's `lipsync` 1.0 |\n| Map editor | `FAKKEditor` app | Track E | TrenchBroom's design and ÜberRadiant's features (D6) |\n\nTwo apps from one repository (D9): **SwiftFAKK2** (the game) and **FAKKEditor** (map editor, compiler, TIKI viewer and lip-sync as windows), plus `fakktool`."}, {"id": "phase-0", "kind": "phase", "phase": 0, "title": "Phase 0 — Project foundation", "md": "**Goal.** A repository that builds empty modules under every SwiftQuake3 rule, runs only the current phase's tests, and can build and drive the reference build.\n\n**Oracle.** The scripts' own fixtures; the reference build reproducing its own capture.", "chunks": [{"id": "0.1", "task": "Repository: create `Developer/SwiftFAKK2_Mac/` and clone [SwiftF.A.K.K.2](https://github.com/Jenavieve-Rose/SwiftF.A.K.K.2) into it. `LICENSE` is GPL-2.0-or-later; the `README` credits id Software, Ritual Entertainment's SDK and SwiftQuake3", "done": true}, {"id": "0.2", "task": "Fork: copy SwiftQuake3's scaffold at `4fb5502` (`Engine/Package.swift` with `strictSwiftSettings`, `.swift-format`, `Scripts/`, test support). Each copied file gets a row in `Docs/UPSTREAM.md` (source path, commit, what changed)", "done": true}, {"id": "0.3", "task": "Package layout: the module table of §6 with empty targets, `swift-tools-version: 6.4`, macOS 27, arm64 only; layering enforced by target dependencies", "done": true}, {"id": "0.4", "task": "XcodeGen `project.yml`: the `SwiftFAKK2` game app, the `FAKKEditor` app and the `fakktool` command; `xcodegen` output checked by `verify.sh`", "done": true}, {"id": "0.5", "task": "`Scripts/verify.sh`: lint, imports, project check, Debug and Release builds, then **only the phase's tests** (test files added or changed since the last `Phase N:` commit); `--all` runs every test and `--long` adds `.long` tests, both only when the owner asks", "done": true}, {"id": "0.6", "task": "`Scripts/check-imports.sh` with the Apple-only allow-list, adding AudioToolbox (D14); `Scripts/check-upstream.sh` reports forked files that drifted from SwiftQuake3", "done": true}, {"id": "0.7", "task": "`FAKKTestSupport`: `ByteBuilder`, `ZipBuilder`, `RetailData` (`SWIFTFAKK2_DATA`, else the retail `fakk` folder next to the project), tags `.retailData`, `.parity`, `.gpu`, `.long`", "done": true}, {"id": "0.8", "task": "Reference: `Reference/` builds the reference at `f9855bd` for arm64 with `-ffp-contract=off`, applies `Reference/patches` (fixed clock and seeds, capture hooks), never commits to the reference repository; `Scripts/parity.sh --phase N` rebuilds and checks only phase N's captures", "done": true}], "tests": [{"id": "T0.1", "task": "**Proves 0.3.** Empty package builds Debug and Release", "doneWhen": "Zero warnings", "done": true}, {"id": "T0.2", "task": "**Proves 0.5.** `verify.sh` on a fixture repository picks only the test files changed since the last `Phase N:` commit", "doneWhen": "Exactly those files run", "done": true}, {"id": "T0.3", "task": "**Proves 0.6.** `check-imports.sh` on a fixture importing a non-Apple module", "doneWhen": "Rejected, file and line named", "done": true}, {"id": "T0.4", "task": "**Proves 0.6.** `check-upstream.sh` on a fixture with one edited forked file", "doneWhen": "That file reported", "done": true}, {"id": "T0.5", "task": "**Proves 0.7.** A `.retailData` test with no data folder", "doneWhen": "Skips, never passes", "done": true}, {"id": "T0.6", "task": "**Proves 0.8.** Reference builds and `parity.sh --phase 0` captures the same short run twice", "doneWhen": "Captures identical", "done": true}], "audit": [{"id": "A0.1", "task": "No retail bytes, Ritual binaries or GDK files are committed", "done": true}, {"id": "A0.2", "task": "Every forked file has an `UPSTREAM.md` row", "done": true}, {"id": "S0", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase0.md`", "done": true}], "gate": "**Exit gate:** T0.1–T0.6 pass; `verify.sh` runs in under two minutes on the empty package."}, {"id": "phase-1", "kind": "phase", "phase": 1, "title": "Phase 1 — Core runtime", "md": "**Goal.** The engine's base layer with F.A.K.K.2's own commands, cvars and Ritual's shared maths, bit-exact where game state depends on it.\n\n**Oracle.** Reference dumps of `q_math.c`, `q_mathsys.c` and the random generators.", "chunks": [{"id": "1.1", "task": "Carry over SwiftQuake3's `Foundation` (binary reading, text, typed errors) and `Commands` (command buffer, cvars, keys, events, clock); rows in `UPSTREAM.md`", "done": false}, {"id": "1.2", "task": "F.A.K.K.2 cvar flags and the engine's command set from the reference's `qcommon`, as `OptionSet`s and enums", "done": false}, {"id": "1.3", "task": "Ritual maths: `shared/vector.h` (1,092 lines) and `q_math.c` (2,041) as `SIMD3\u003cFloat>` helpers with the C's evaluation order, so results match bit for bit", "done": false}, {"id": "1.4", "task": "Ritual's `str` and `Container\u003cT>` (1-based) map to `String` and `Array`, with the one-based accessors the archive format needs", "done": false}, {"id": "1.5", "task": "Random numbers: `G_Random`, `crandom`, `grandom` and the seeded generator behind `sv_seed`, exact sequences", "done": false}, {"id": "1.6", "task": "Manual frames: the clock honours `sv_manualframes` and `runframes` for deterministic stepping", "done": false}], "tests": [{"id": "T1.1", "task": "**Proves 1.3.** Every exported `q_math` and `vector.h` function on 10,000 recorded inputs", "doneWhen": "Bit-exact against the reference dump", "done": false}, {"id": "T1.2", "task": "**Proves 1.5.** Random sequences for five seeds, 10,000 draws each", "doneWhen": "Equal", "done": false}, {"id": "T1.3", "task": "**Proves 1.2.** Cvar flags, archive and latch behaviour", "doneWhen": "Matches the reference's `cvarlist` output", "done": false}, {"id": "T1.4", "task": "**Proves 1.6.** Two runs of 1,000 manual frames", "doneWhen": "Identical clock traces", "done": false}], "audit": [{"id": "A1.1", "task": "No float reassociation in the maths files (`-ffp-contract=off` parity holds)", "done": false}, {"id": "A1.2", "task": "Every carried-over file still meets SwiftQuake3's line and function limits", "done": false}, {"id": "S1", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase1.md`", "done": false}], "gate": "**Exit gate:** T1.1–T1.4 pass; the S-audit is clean."}, {"id": "phase-2", "kind": "phase", "phase": 2, "title": "Phase 2 — File system and PK3", "md": "**Goal.** The engine sees exactly the files the reference sees from the `fakk` folder and its paks, for both retail discs, and never writes into the player's data.\n\n**Oracle.** `fakkassets census` output from the reference.", "chunks": [{"id": "2.1", "task": "Carry over SwiftQuake3's ZIP reader and inflate", "done": false}, {"id": "2.2", "task": "F.A.K.K.2 search path: `fakk` with its paks in the reference's order, loose files, `fs_game` mods, both retail disc layouts (1.0.7)", "done": false}, {"id": "2.3", "task": "Write root: all writes under `Application Support/SwiftFAKK2`, saves included", "done": false}, {"id": "2.4", "task": "Game file handles: typed `GameFileHandle` for the game's reads and writes", "done": false}], "tests": [{"id": "T2.1", "task": "**Proves 2.2.** Retail mount", "doneWhen": "File list and counts equal the reference census", "done": false}, {"id": "T2.2", "task": "**Proves 2.2.** Synthetic precedence across paks, loose files and a mod", "doneWhen": "Equal to the reference order", "done": false}, {"id": "T2.3", "task": "**Proves 2.3.** Directory snapshot of the data folder before and after the phase's tests", "doneWhen": "Unchanged", "done": false}], "audit": [{"id": "A2.1", "task": "No API can write outside the write root", "done": false}, {"id": "S2", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase2.md`", "done": false}], "gate": "**Exit gate:** T2.1–T2.3 pass with retail data present."}, {"id": "phase-3", "kind": "phase", "phase": 3, "title": "Phase 3 — Game data", "md": "**Goal.** Every retail file format except TIKI decodes into typed values.\n\n**Oracle.** The reference's `tests/golden` reports and `docs/formats`.", "chunks": [{"id": "3.1", "task": "BSP version 12 with all lumps, terrain patches and Ritual's surface flags (`surfaceflags.h`)", "done": false}, {"id": "3.2", "task": "Images: TGA, JPEG (ImageIO), FTX", "done": false}, {"id": "3.3", "task": "Shader scripts with Ritual's keywords", "done": false}, {"id": "3.4", "task": "RitualFont files", "done": false}, {"id": "3.5", "task": "Sound files: WAV, and MP3 decoded with AudioToolbox (D14); sound aliases and lists", "done": false}, {"id": "3.6", "task": "Music mood files (`.mus`) and lip-sync files (`.lip`)", "done": false}, {"id": "3.7", "task": "URC menu and `.inc` files: parsed into typed widget descriptions", "done": false}, {"id": "3.8", "task": "Save containers: `.sav`, `.spv`, `.ssv` headers and the archive stream layout (no game objects yet)", "done": false}], "tests": [{"id": "T3.1", "task": "**Proves 3.1.** Every retail BSP decodes", "doneWhen": "Lump counts equal the reference census", "done": false}, {"id": "T3.2", "task": "**Proves 3.1.** Malformed BSP fixtures", "doneWhen": "Each error names file, section and offset", "done": false}, {"id": "T3.3", "task": "**Proves 3.3.** Shader report", "doneWhen": "Equal to `tests/golden/shader-report`", "done": false}, {"id": "T3.4", "task": "**Proves 3.5.** Audio report (aliases, durations, formats)", "doneWhen": "Equal to `tests/golden/audio-report`", "done": false}, {"id": "T3.5", "task": "**Proves 3.7.** URC report", "doneWhen": "Equal to `tests/golden/ui-report`", "done": false}, {"id": "T3.6", "task": "**Proves 3.8.** Headers of the saves in `tests/oracle/retail-saves.txt`", "doneWhen": "All parse", "done": false}], "audit": [{"id": "A3.1", "task": "Every count is validated before allocation", "done": false}, {"id": "A3.2", "task": "MP3 decoding is the only AudioToolbox use outside the audio module", "done": false}, {"id": "S3", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase3.md`", "done": false}], "gate": "**Exit gate:** T3.1–T3.6 pass with retail data present."}, {"id": "phase-4", "kind": "phase", "phase": 4, "title": "Phase 4 — Collision", "md": "**Goal.** Traces, contents and visibility on BSP12 maps, terrain included, equal the reference's.\n\n**Oracle.** `tests/golden/collision-traces` and reference visibility dumps.", "chunks": [{"id": "4.1", "task": "Clip map from BSP12: brushes, patches, terrain", "done": false}, {"id": "4.2", "task": "Box and capsule traces through brushes and patches", "done": false}, {"id": "4.3", "task": "Terrain collision", "done": false}, {"id": "4.4", "task": "Point contents, areas, area portals, cluster visibility", "done": false}, {"id": "4.5", "task": "Trace stage runs in parallel; `com_parallel 0` and `1` give the same results", "done": false}], "tests": [{"id": "T4.1", "task": "**Proves 4.2, 4.3.** Golden traces", "doneWhen": "Bit-exact against `tests/golden/collision-traces`", "done": false}, {"id": "T4.2", "task": "**Proves 4.4.** Visibility and areas on five named maps", "doneWhen": "Equal to the reference dump", "done": false}, {"id": "T4.3", "task": "**Proves 4.5.** Same trace batch with `com_parallel 0` and `1`", "doneWhen": "Identical", "done": false}, {"id": "T4.4", "task": "**Proves 4.4.** Visibility on every retail map `.long`", "doneWhen": "Equal; owner-run only", "done": false}], "audit": [{"id": "A4.1", "task": "No trace allocates per call", "done": false}, {"id": "S4", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase4.md`", "done": false}], "gate": "**Exit gate:** T4.1–T4.3 pass. T4.4 is `.long` and runs only when the owner asks."}, {"id": "phase-5", "kind": "phase", "phase": 5, "title": "Phase 5 — TIKI and animation", "md": "**Goal.** TIKI models load, animate and answer queries exactly as the reference's do.\n\n**Oracle.** `tests/golden/tiki-report`, `skeletal-tags`, `tests/oracle/tiki-queries.txt`, retail `.cik` caches.", "chunks": [{"id": "5.1", "task": "`.tik` parser: includes, `$define`, `setup`, `init` (server and client), animations, frame commands", "done": false}, {"id": "5.2", "task": "Skeletal models: SKB meshes and SKA animations", "done": false}, {"id": "5.3", "task": "TAN vertex-animated models", "done": false}, {"id": "5.4", "task": "Bones, tags and bone controllers", "done": false}, {"id": "5.5", "task": "Animation frame and blend maths", "done": false}, {"id": "5.6", "task": "`.cik` cache reading and writing", "done": false}, {"id": "5.7", "task": "The query API the game uses (`tikidump` equivalents)", "done": false}], "tests": [{"id": "T5.1", "task": "**Proves 5.1.** TIKI report", "doneWhen": "Equal to `tests/golden/tiki-report`", "done": false}, {"id": "T5.2", "task": "**Proves 5.4, 5.5.** Tag positions over animation frames", "doneWhen": "Equal to `tests/golden/skeletal-tags`", "done": false}, {"id": "T5.3", "task": "**Proves 5.7.** Every query in `tiki-queries.txt`", "doneWhen": "Equal answers", "done": false}, {"id": "T5.4", "task": "**Proves 5.6.** Writing `.cik` caches for retail TIKIs", "doneWhen": "Byte-identical to the retail caches", "done": false}], "audit": [{"id": "A5.1", "task": "The parser rejects include cycles", "done": false}, {"id": "S5", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase5.md`", "done": false}], "gate": "**Exit gate:** T5.1–T5.4 pass with retail data present."}, {"id": "phase-6", "kind": "phase", "phase": 6, "title": "Phase 6 — Network messages", "md": "**Goal.** The client and server exchange F.A.K.K.2's messages over loopback. There is no network play.\n\n**Oracle.** Snapshots captured from the reference.", "chunks": [{"id": "6.1", "task": "Carry over SwiftQuake3's bit stream and Huffman coder", "done": false}, {"id": "6.2", "task": "F.A.K.K.2's `entityState` and `playerState` field tables in wire order", "done": false}, {"id": "6.3", "task": "Delta encoding and decoding", "done": false}, {"id": "6.4", "task": "Loopback net channel", "done": false}], "tests": [{"id": "T6.1", "task": "**Proves 6.2.** Field tables", "doneWhen": "Order and widths equal the reference", "done": false}, {"id": "T6.2", "task": "**Proves 6.3.** Re-encode 500 captured snapshots", "doneWhen": "Byte-exact", "done": false}], "audit": [{"id": "A6.1", "task": "One key-path table drives both reading and writing", "done": false}, {"id": "S6", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase6.md`", "done": false}], "gate": "**Exit gate:** T6.1–T6.2 pass."}, {"id": "phase-7", "kind": "phase", "phase": 7, "title": "Phase 7 — Server and game boundary", "md": "**Goal.** The server runs frames, links entities and builds snapshots for any `GameModule`, proven with a small Swift test game.\n\n**Oracle.** Engine-only captures from the reference and a Swift `TestGame`.", "chunks": [{"id": "7.1", "task": "World: entity linking, area queries", "done": false}, {"id": "7.2", "task": "`GameModule` protocol: Swift replacement for `game_import_t` and `game_export_t`", "done": false}, {"id": "7.3", "task": "Snapshots", "done": false}, {"id": "7.4", "task": "Server frame on `ServerActor`, `sv_manualframes`, `runframes`, `statehash`", "done": false}, {"id": "7.5", "task": "`TestGame`: a small Swift game that spawns, moves and removes entities", "done": false}, {"id": "7.6", "task": "Engine side of saving: server archive, level transitions", "done": false}], "tests": [{"id": "T7.1", "task": "**Proves 7.1.** Link and area queries", "doneWhen": "Equal to engine-only captures", "done": false}, {"id": "T7.2", "task": "**Proves 7.5.** `TestGame` for 300 frames", "doneWhen": "Snapshot bytes equal the capture", "done": false}, {"id": "T7.3", "task": "**Proves 7.4.** Two runs of the same 300 frames", "doneWhen": "Same `statehash` every frame", "done": false}], "audit": [{"id": "A7.1", "task": "No game code in the server module", "done": false}, {"id": "S7", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase7.md`", "done": false}], "gate": "**Exit gate:** T7.1–T7.3 pass under Thread Sanitizer."}, {"id": "phase-8", "kind": "phase", "phase": 8, "title": "Phase 8 — Native game I: classes, events, scripts, world", "md": "**Goal.** Ritual's class and event system, the archiver, the Morpheus script engine and the world entities, in Swift.\n\n**Oracle.** `ClassSystemTests`, `ScriptCorpusTests`, `tests/golden/script-unresolved`, `fakkpmovereplay`.", "chunks": [{"id": "8.1", "task": "**Translator** `fakktool game-tables` (D1, D2): generates and commits classes (212), events with argument specs and doc strings (1,212), response tables (1,406) and `Archive` skeletons (176); `--check` reports drift", "done": false}, {"id": "8.2", "task": "Class and listener: `shared/class.cpp` (1,037), `listener.cpp` (3,439), `listener.h` (1,218): `ClassRegistry`, `Event`, the event queue and delays", "done": false}, {"id": "8.3", "task": "Archiver: `fgame/archive.cpp` (1,226), byte-identical stream format", "done": false}, {"id": "8.4", "task": "Morpheus scripts: `script.cpp` (950), `scriptmaster.cpp` (3,706), `scriptvariable.cpp` (1,534), `gamescript.cpp` (543), `scriptslave.cpp` (2,442)", "done": false}, {"id": "8.5", "task": "Level and spawning: `g_main.cpp` (1,996), `level.cpp` (1,051), `worldspawn.cpp` (788), `g_spawn.cpp` (606), `g_utils.cpp` (2,488), `gamecvars.cpp` (250)", "done": false}, {"id": "8.6", "task": "Entity core: `entity.cpp` (5,215), `animate.cpp` (1,131), `g_phys.cpp` (1,673), `object.cpp` (493), `mover.cpp` (309)", "done": false}, {"id": "8.7", "task": "Player movement: `shared/bg_pmove.c` (2,558), `bg_misc.c`", "done": false}, {"id": "8.8", "task": "World entities: `trigger.cpp` (3,456), `misc.cpp` (3,757), `doors.cpp` (1,768), `bspline.cpp` (1,008), `gravpath.cpp` (836), `spawners.cpp` (572), `path.cpp` (469), `portal.cpp` (198), `PlayerStart.cpp` (172), `light.cpp` (170)", "done": false}], "tests": [{"id": "T8.1", "task": "**Proves 8.1.** `fakktool game-tables --check`", "doneWhen": "Clean; counts 212 / 1,212 / 1,406 / 176", "done": false}, {"id": "T8.2", "task": "**Proves 8.2.** Every response entry resolves to a method; ported `ClassSystemTests`", "doneWhen": "Pass", "done": false}, {"id": "T8.3", "task": "**Proves 8.3.** Archive round trip of synthetic objects", "doneWhen": "Byte-identical to the reference archiver", "done": false}, {"id": "T8.4", "task": "**Proves 8.4.** All 100 retail scripts compile", "doneWhen": "Unresolved list equals `tests/golden/script-unresolved`", "done": false}, {"id": "T8.5", "task": "**Proves 8.5, 8.6, 8.8.** Spawn frame of three named maps", "doneWhen": "Entity dump equal to the reference", "done": false}, {"id": "T8.6", "task": "**Proves 8.7.** `fakkpmovereplay` traces", "doneWhen": "Bit-exact", "done": false}], "audit": [{"id": "A8.1", "task": "Generated files meet every standard and carry the generator's header", "done": false}, {"id": "A8.2", "task": "The open class hierarchy is the only use of non-`final` classes", "done": false}, {"id": "S8", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase8.md`", "done": false}], "gate": "**Exit gate:** T8.1–T8.6 pass with retail data present."}, {"id": "phase-9", "kind": "phase", "phase": 9, "title": "Phase 9 — Native game II: player, weapons, items", "md": "**Goal.** Julie: her state machine, inventory, weapons and the effects they spawn.\n\n**Oracle.** Player replays against `statehash`; `tests/golden/statemap-unloadable`.", "chunks": [{"id": "9.1", "task": "Player: `player.cpp` (11,389), `player_combat.cpp` (916), `player_util.cpp` (687), split by concern", "done": false}, {"id": "9.2", "task": "State maps: `characterstate.cpp` (1,323)", "done": false}, {"id": "9.3", "task": "Sentients and items: `sentient.cpp` (4,112), `item.cpp` (1,068), `health.cpp` (393), `powerups.cpp` (298), `ammo.cpp` (218), `inventoryitem.cpp` (149), `armor.cpp` (114)", "done": false}, {"id": "9.4", "task": "Weapons: `weapon.cpp` (3,382), `weaputils.cpp` (2,478), `sword.cpp` (393), `bullet.cpp` (297), `fists.cpp` (175), `flashbang.cpp` (174), `soulsucker.cpp` (162), `clusterbomb.cpp` (143), `flamethrower.cpp` (108), `testweapon.cpp` (98), `crossbow.cpp` (93), `shield.cpp` (84), `hornofconjuring.cpp` (84)", "done": false}, {"id": "9.5", "task": "Cameras: `camera.cpp` (3,829), `viewthing.cpp` (1,224)", "done": false}, {"id": "9.6", "task": "Effects and world pieces: `rope.cpp` (1,667), `specialfx.cpp` (1,174), `beam.cpp` (924), `explosion.cpp` (768), `gamecmds.cpp` (644), `gibs.cpp` (390), `goo.cpp` (278), `earthquake.cpp` (258), `nature.cpp` (154), `deadbody.cpp` (111), `edenwater.cpp` (106), `decals.cpp` (94)", "done": false}], "tests": [{"id": "T9.1", "task": "**Proves 9.2.** Load every retail state map", "doneWhen": "Failures equal `tests/golden/statemap-unloadable`", "done": false}, {"id": "T9.2", "task": "**Proves 9.1, 9.3.** Recorded 600-frame player run on one map", "doneWhen": "`statehash` equal every frame", "done": false}, {"id": "T9.3", "task": "**Proves 9.4.** A fire sequence for each weapon", "doneWhen": "Entity dumps equal", "done": false}, {"id": "T9.4", "task": "**Proves 9.5.** Scripted camera paths", "doneWhen": "Positions and angles bit-exact", "done": false}], "audit": [{"id": "A9.1", "task": "`player.cpp`'s port is split into files under 300 lines", "done": false}, {"id": "S9", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase9.md`", "done": false}], "gate": "**Exit gate:** T9.1–T9.4 pass with retail data present."}, {"id": "phase-10", "kind": "phase", "phase": 10, "title": "Phase 10 — Native game III: actors, navigation, saves", "md": "**Goal.** Creatures think, move and fight; saves load and save both ways. The first retail level runs end to end.\n\n**Oracle.** `tests/oracle/retail-saves.txt`, actor replays, path-node dumps.", "chunks": [{"id": "10.1", "task": "Actors: `actor.cpp` (12,449), split by concern", "done": false}, {"id": "10.2", "task": "Behaviours: `behavior.cpp` (7,898)", "done": false}, {"id": "10.3", "task": "Navigation: `navigate.cpp` (2,674), `b_navgen.cpp` (3,089), `steering.cpp` (1,523), `b_nav.cpp` (632), `b_files.cpp` (487)", "done": false}, {"id": "10.4", "task": "Remaining game: `soundman.cpp` (1,822), `vehicle.cpp` (1,277), `debuglines.cpp` (791), `ipfilter.cpp` (356), `game.cpp` (78)", "done": false}, {"id": "10.5", "task": "Saves: every `Archive` body filled; retail and reference saves load; Swift saves are byte-identical (D10)", "done": false}], "tests": [{"id": "T10.1", "task": "**Proves 10.5.** Every save in `retail-saves.txt`", "doneWhen": "Loads; re-saving is byte-identical", "done": false}, {"id": "T10.2", "task": "**Proves 10.5.** Swift-written saves for three slots", "doneWhen": "Load in the reference with equal `statehash`", "done": false}, {"id": "T10.3", "task": "**Proves 10.1, 10.2.** Recorded 600-frame runs on two creature-heavy maps", "doneWhen": "`statehash` equal every frame", "done": false}, {"id": "T10.4", "task": "**Proves 10.3.** Path-node graphs of five named maps", "doneWhen": "Equal to the reference", "done": false}], "audit": [{"id": "A10.1", "task": "Every class with state has an `Archive` body and a round-trip test", "done": false}, {"id": "S10", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase10.md`", "done": false}], "gate": "**Exit gate:** T10.1–T10.4 pass with retail data present."}, {"id": "phase-11", "kind": "phase", "phase": 11, "title": "Phase 11 — Client and cgame", "md": "**Goal.** The client predicts, parses snapshots and runs Ritual's cgame, producing the same scene and sound calls as the reference.\n\n**Oracle.** `clientstate` dumps and recorded cgame call streams.", "chunks": [{"id": "11.1", "task": "Client: loopback connection, snapshot parsing, prediction with `bg_pmove`", "done": false}, {"id": "11.2", "task": "cgame core: `cg_commands.cpp` (6,942; TIKI client commands and Ghost emitters), `cg_modelanim.c` (1,405), `cg_ents.c` (925), `cg_predict.c` (702), `cg_view.c` (663), `cg_main.c` (608), `cg_snapshot.c` (573)", "done": false}, {"id": "11.3", "task": "cgame effects: `cg_beam.cpp` (1,569), `cg_listener.cpp` (1,393), `cg_lightstyles.cpp` (652), `cg_testemitter.cpp` (637), `cg_marks.c` (388), `cg_specialfx.cpp` (370), `cg_drawtools.cpp` (363), `cg_swipe.cpp` (315)", "done": false}, {"id": "11.4", "task": "Client script and commands: `script.cpp` (1,038), `cg_consolecmds.c` (314), `cg_servercmds.c` (166), the rest of `cgame`", "done": false}, {"id": "11.5", "task": "Replays: `replay_record` and `replay_play`", "done": false}], "tests": [{"id": "T11.1", "task": "**Proves 11.1.** `clientstate` over a recorded run", "doneWhen": "Equal every frame", "done": false}, {"id": "T11.2", "task": "**Proves 11.2, 11.3.** Scene and sound call streams over 300 frames", "doneWhen": "Equal to the capture", "done": false}, {"id": "T11.3", "task": "**Proves 11.5.** Record then play back a run", "doneWhen": "Same `statehash`", "done": false}], "audit": [{"id": "A11.1", "task": "cgame code talks to the engine only through its protocol", "done": false}, {"id": "S11", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase11.md`", "done": false}], "gate": "**Exit gate:** T11.1–T11.3 pass with retail data present."}, {"id": "phase-12", "kind": "phase", "phase": 12, "title": "Phase 12 — Renderer I: Metal 4, shaders, 2D", "md": "**Goal.** Metal 4 draws Ritual's shaders and the 2D layer. Runs alongside phases 8–11 by replaying captured call streams (D4).\n\n**Oracle.** Recorded 2D call streams and the reference's Metal frames.", "chunks": [{"id": "12.1", "task": "Carry over SwiftQuake3's Metal 4 device, frame pacing and texture upload", "done": false}, {"id": "12.2", "task": "FTX, TGA and JPEG upload with mipmaps", "done": false}, {"id": "12.3", "task": "Material compiler for Ritual's shader keywords", "done": false}, {"id": "12.4", "task": "Stage maths: waves, tcMods, rgbGen, alphaGen", "done": false}, {"id": "12.5", "task": "2D: pictures, RitualFont text", "done": false}, {"id": "12.6", "task": "Call-stream replay harness", "done": false}], "tests": [{"id": "T12.1", "task": "**Proves 12.4.** Stage maths", "doneWhen": "Within 1/255 and 1e-4 of the reference", "done": false}, {"id": "T12.2", "task": "**Proves 12.5, 12.6.** Replayed menu frames", "doneWhen": "Mean error ≤ 2/255, 99% of pixels within 8/255", "done": false}], "audit": [{"id": "A12.1", "task": "Shaders are `.metal` files loaded from the bundle", "done": false}, {"id": "S12", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase12.md`", "done": false}], "gate": "**Exit gate:** T12.1–T12.2 pass on the project's Mac (`.gpu`)."}, {"id": "phase-13", "kind": "phase", "phase": 13, "title": "Phase 13 — Renderer II: the world", "md": "**Goal.** Levels draw: BSP surfaces, lightmaps, terrain, sky, fog, portals.\n\n**Oracle.** `fakkview` scripted cameras at 1280×720.", "chunks": [{"id": "13.1", "task": "BSP12 surfaces and lightmaps", "done": false}, {"id": "13.2", "task": "LOD terrain tessellation", "done": false}, {"id": "13.3", "task": "Visibility and culling", "done": false}, {"id": "13.4", "task": "Sky, fog, portals, mirrors", "done": false}, {"id": "13.5", "task": "Final pass and widescreen (`ui_scale`)", "done": false}], "tests": [{"id": "T13.1", "task": "**Proves 13.2.** Terrain tessellation on two maps", "doneWhen": "Vertices equal the reference", "done": false}, {"id": "T13.2", "task": "**Proves 13.1, 13.3, 13.4.** Six named camera views", "doneWhen": "Pixel tolerance as T12.2", "done": false}], "audit": [{"id": "A13.1", "task": "No per-frame allocation in the world pass", "done": false}, {"id": "S13", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase13.md`", "done": false}], "gate": "**Exit gate:** T13.1–T13.2 pass (`.gpu`)."}, {"id": "phase-14", "kind": "phase", "phase": 14, "title": "Phase 14 — Renderer III: models and effects", "md": "**Goal.** TIKI models, Ghost particles, beams, swipes, marks and dynamic lights.\n\n**Oracle.** Captured entity streams and frames.", "chunks": [{"id": "14.1", "task": "GPU skinning for SKB/SKA", "done": false}, {"id": "14.2", "task": "TAN models", "done": false}, {"id": "14.3", "task": "Ghost particle rendering", "done": false}, {"id": "14.4", "task": "Beams, swipes, marks", "done": false}, {"id": "14.5", "task": "Dynamic lights and shadows", "done": false}], "tests": [{"id": "T14.1", "task": "**Proves 14.1.** Skinned vertices", "doneWhen": "Within 1e-4 of the CPU reference", "done": false}, {"id": "T14.2", "task": "**Proves 14.3, 14.4.** Three named effect scenes", "doneWhen": "Pixel tolerance as T12.2", "done": false}], "audit": [{"id": "A14.1", "task": "Skinning runs on the GPU; the CPU path is test-only", "done": false}, {"id": "S14", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase14.md`", "done": false}], "gate": "**Exit gate:** T14.1–T14.2 pass (`.gpu`)."}, {"id": "phase-15", "kind": "phase", "phase": 15, "title": "Phase 15 — Audio on PHASE", "md": "**Goal.** Sound, music and lip-sync on PHASE, by Ritual's sound rules.\n\n**Oracle.** Ritual's Sound System doc and alias min/max distances (D15); `snd_voices`, `s_show`, `s_liptrace` captures.", "chunks": [{"id": "15.1", "task": "Carry over SwiftQuake3's `AudioActor` and PHASE engine setup", "done": false}, {"id": "15.2", "task": "Alias resolution, channels, priorities", "done": false}, {"id": "15.3", "task": "Spatial sound by the Ritual doc's min/max distance rules; PHASE reverb and occlusion on (D-12)", "done": false}, {"id": "15.4", "task": "Music moods from `.mus`, MP3 streams via AudioToolbox", "done": false}, {"id": "15.5", "task": "Lip-sync playback from `.lip`", "done": false}], "tests": [{"id": "T15.1", "task": "**Proves 15.2.** Voice allocation over a recorded run", "doneWhen": "Equal to `snd_voices` capture", "done": false}, {"id": "T15.2", "task": "**Proves 15.3.** Gain against distance for each alias class", "doneWhen": "Matches the doc's formula", "done": false}, {"id": "T15.3", "task": "**Proves 15.4.** Mood transitions over a recorded run", "doneWhen": "Same sequence as the capture", "done": false}, {"id": "T15.4", "task": "**Proves 15.5.** `s_liptrace`", "doneWhen": "Equal", "done": false}], "audit": [{"id": "A15.1", "task": "The audio thread never blocks on the game", "done": false}, {"id": "S15", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase15.md`", "done": false}], "gate": "**Exit gate:** T15.1–T15.4 pass."}, {"id": "phase-16", "kind": "phase", "phase": 16, "title": "Phase 16 — Interface", "md": "**Goal.** Swift `uilib` draws the retail `.urc` menus and HUD in Metal (D13); SwiftUI only for the launcher and settings.\n\n**Oracle.** `ui_currentmenu` traces and menu frames.", "chunks": [{"id": "16.1", "task": "`uilib` widgets from the parsed URC descriptions", "done": false}, {"id": "16.2", "task": "Menu flow and commands", "done": false}, {"id": "16.3", "task": "HUD and console", "done": false}, {"id": "16.4", "task": "Widescreen layout with `ui_scale`", "done": false}, {"id": "16.5", "task": "SwiftUI launcher and settings: data folder, both discs, display", "done": false}], "tests": [{"id": "T16.1", "task": "**Proves 16.1, 16.2.** Open every retail menu by script", "doneWhen": "`ui_currentmenu` trace equal", "done": false}, {"id": "T16.2", "task": "**Proves 16.3.** HUD frames in three states", "doneWhen": "Pixel tolerance as T12.2", "done": false}, {"id": "T16.3", "task": "**Proves 16.5.** Launcher with each disc layout", "doneWhen": "Data found; nothing written to it", "done": false}], "audit": [{"id": "A16.1", "task": "SwiftUI never draws in-game menus", "done": false}, {"id": "S16", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase16.md`", "done": false}], "gate": "**Exit gate:** T16.1–T16.3 pass."}, {"id": "phase-17", "kind": "phase", "phase": 17, "title": "Phase 17 — Playable game", "md": "**Goal.** Start a new game, play, save, load, quit.\n\n**Oracle.** Scripted input runs against the reference.", "chunks": [{"id": "17.1", "task": "Host loop and window", "done": false}, {"id": "17.2", "task": "Input: keyboard, mouse, controller", "done": false}, {"id": "17.3", "task": "Cinematics", "done": false}, {"id": "17.4", "task": "Config files under the write root", "done": false}, {"id": "17.5", "task": "Save and load menus wired to Phase 10's saves", "done": false}], "tests": [{"id": "T17.1", "task": "**Proves 17.1, 17.2.** New game to the first trigger by scripted input", "doneWhen": "Reaches it; same `statehash` as the reference", "done": false}, {"id": "T17.2", "task": "**Proves 17.3.** First cinematic", "doneWhen": "Frames within pixel tolerance", "done": false}, {"id": "T17.3", "task": "**Proves 17.5.** Save then load from the menu", "doneWhen": "Same `statehash`", "done": false}], "audit": [{"id": "A17.1", "task": "The app passes Thread Sanitizer in a 5-minute scripted session", "done": false}, {"id": "S17", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase17.md`", "done": false}], "gate": "**Exit gate:** T17.1–T17.3 pass."}, {"id": "phase-18", "kind": "phase", "phase": 18, "title": "Phase 18 — Campaign and release", "md": "**Goal.** The whole game plays through; 1.0 ships as source.\n\n**Oracle.** Campaign replays recorded on the reference.", "chunks": [{"id": "18.1", "task": "Campaign walk: recorded replays for every level", "done": false}, {"id": "18.2", "task": "Soak run", "done": false}, {"id": "18.3", "task": "Performance on the M4 Pro", "done": false}, {"id": "18.4", "task": "Release: README, build steps, source-only GitHub release after the owner confirms", "done": false}], "tests": [{"id": "T18.1", "task": "**Proves 18.1.** Campaign replay walk `.long`", "doneWhen": "Every level reaches its exit; runs once at this gate", "done": false}, {"id": "T18.2", "task": "**Proves 18.2.** Two-hour soak `.long`", "doneWhen": "Memory flat; runs once at this gate", "done": false}, {"id": "T18.3", "task": "**Proves 18.3.** Frame time on named views", "doneWhen": "Meets the target set at the start of this phase", "done": false}], "audit": [{"id": "A18.1", "task": "Licence headers and credits complete (D12)", "done": false}, {"id": "S18", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-phase18.md`", "done": false}], "gate": "**Exit gate:** T18.1–T18.3 pass, each `.long` test once."}, {"id": "track-c", "kind": "phase", "phase": "C", "title": "Track C — Map compiler", "md": "**Goal.** `fakktool compile` turns `.map` into BSP12 with terrain, visibility and light. Port of id's GPL q3map, extended (D7). Not on 1.0's path.\n\n**Oracle.** `swamp1.map` and `homes2evil.map` against their retail BSPs; the 38 archive maps and 3 GDK sample maps.", "chunks": [{"id": "C.1", "task": ".map parser: Ritual's brush, patch and terrain syntax, entity keys", "done": false}, {"id": "C.2", "task": "BSP: brushes, faces, portals, T-junctions, from id's q3map", "done": false}, {"id": "C.3", "task": "BSP12 writer with Ritual's lumps and surface flags", "done": false}, {"id": "C.4", "task": "Terrain compile", "done": false}, {"id": "C.5", "task": "Visibility", "done": false}, {"id": "C.6", "task": "Light: lightmaps and light grid as parallel stages", "done": false}], "tests": [{"id": "TC.1", "task": "**Proves C.1.** All 41 sample maps", "doneWhen": "Parse; text round trip equal after normalising", "done": false}, {"id": "TC.2", "task": "**Proves C.2, C.3, C.4.** Compile `swamp1` and `homes2evil`", "doneWhen": "Same entities and lump kinds as retail; counts within stated tolerance", "done": false}, {"id": "TC.3", "task": "**Proves C.5.** Visibility of 1,000 sample points", "doneWhen": "Equal to retail", "done": false}, {"id": "TC.4", "task": "**Proves C.6.** Light samples", "doneWhen": "Within stated tolerance of retail", "done": false}, {"id": "TC.5", "task": "**Proves C.6.** `com_parallel 0` and `1`", "doneWhen": "Identical BSPs", "done": false}], "audit": [{"id": "AC.1", "task": "Behaviour comments cite id's q3map files or the GDK docs", "done": false}, {"id": "SC", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-track-c.md`", "done": false}], "gate": "**Exit gate:** TC.1–TC.5 pass."}, {"id": "track-v", "kind": "phase", "phase": "V", "title": "Track V — TIKI viewer", "md": "**Goal.** A window of the editor app to open, animate and inspect TIKI models. Not on 1.0's path.\n\n**Oracle.** Phase 5 queries and Phase 14 frames.", "chunks": [{"id": "V.1", "task": "SwiftUI window with a Metal view", "done": false}, {"id": "V.2", "task": "Animation list, playback, blending", "done": false}, {"id": "V.3", "task": "Bones, tags, surfaces, bounds overlays", "done": false}, {"id": "V.4", "task": "`.cik` and frame-command inspector", "done": false}], "tests": [{"id": "TV.1", "task": "**Proves V.1, V.2.** Open twenty named TIKIs", "doneWhen": "No errors; frame matches the renderer capture", "done": false}, {"id": "TV.2", "task": "**Proves V.4.** Inspector values for five TIKIs", "doneWhen": "Equal to the query API", "done": false}], "audit": [{"id": "AV.1", "task": "SwiftUI for chrome only; models drawn by the game renderer", "done": false}, {"id": "SV", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-track-v.md`", "done": false}], "gate": "**Exit gate:** TV.1–TV.2 pass."}, {"id": "track-k", "kind": "phase", "phase": "K", "title": "Track K — Script and shader checker", "md": "**Goal.** `fakktool check` reports script and shader problems with file and line, for the command line and the editor. Not on 1.0's path.\n\n**Oracle.** Seeded-error fixtures.", "chunks": [{"id": "K.1", "task": "Script diagnostics: unresolved commands, labels, variables", "done": false}, {"id": "K.2", "task": "Shader diagnostics: unknown keywords, missing images", "done": false}, {"id": "K.3", "task": "Machine-readable output for the editor", "done": false}], "tests": [{"id": "TK.1", "task": "**Proves K.1.** Script fixtures with seeded errors", "doneWhen": "Each reported at its line", "done": false}, {"id": "TK.2", "task": "**Proves K.2.** Shader fixtures with seeded errors", "doneWhen": "Each reported at its line", "done": false}], "audit": [{"id": "AK.1", "task": "No false positives on the retail scripts and shaders", "done": false}, {"id": "SK", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-track-k.md`", "done": false}], "gate": "**Exit gate:** TK.1–TK.2 pass."}, {"id": "track-l", "kind": "phase", "phase": "L", "title": "Track L — Lip-sync tool", "md": "**Goal.** Generate `.lip` files from WAV or MP3, as Ritual's `lipsync` 1.0 did. Not on 1.0's path.\n\n**Oracle.** Shipped `.lip` files.", "chunks": [{"id": "L.1", "task": "`.lip` writer in the shipped format", "done": false}, {"id": "L.2", "task": "Amplitude and phoneme analysis", "done": false}, {"id": "L.3", "task": "Editor window with waveform and preview", "done": false}], "tests": [{"id": "TL.1", "task": "**Proves L.1.** Round trip of shipped `.lip` files", "doneWhen": "Byte-identical", "done": false}, {"id": "TL.2", "task": "**Proves L.2.** Generate for ten retail lines", "doneWhen": "Within stated tolerance of the shipped files", "done": false}], "audit": [{"id": "AL.1", "task": "Audio decoding reuses Phase 3", "done": false}, {"id": "SL", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-track-l.md`", "done": false}], "gate": "**Exit gate:** TL.1–TL.2 pass."}, {"id": "track-e", "kind": "phase", "phase": "E", "title": "Track E — Map editor", "md": "**Goal.** `FAKKEditor`: TrenchBroom's design, not its code, with ÜberRadiant's F.A.K.K.2 features (D6). Strict Swift 6.4, Metal 4, SwiftUI menus. Not on 1.0's path.\n\n**Oracle.** Map round trips, Ritual's SDK entity definitions, compile and play.", "chunks": [{"id": "E.1", "task": "Document model: entities, brushes, patches, terrain, layers, groups, unlimited undo", "done": false}, {"id": "E.2", "task": "Views: 3D-first, up to three 2D views, Metal 4", "done": false}, {"id": "E.3", "task": "Tools: vertex, edge and face editing, clip, CSG, shape builder, UV editing", "done": false}, {"id": "E.4", "task": "Entity definitions generated from the class registry and QUAKED comments; `.def` and `.fgd` export (D8)", "done": false}, {"id": "E.5", "task": "Browsers: entities, shaders, live TIKI models", "done": false}, {"id": "E.6", "task": "Terrain sculpt and paint", "done": false}, {"id": "E.7", "task": "Paths (`.pth`) and scripts (`.scr`, `_cinemas`, `_precache`) with Track K's diagnostics", "done": false}, {"id": "E.8", "task": "Issue browser with quick fixes", "done": false}, {"id": "E.9", "task": "Compile profiles and play from the editor with entity hot reload", "done": false}, {"id": "E.10", "task": "SwiftUI menus, settings and game configuration", "done": false}], "tests": [{"id": "TE.1", "task": "**Proves E.1.** Load and save the 41 sample maps", "doneWhen": "Equal after normalising", "done": false}, {"id": "TE.2", "task": "**Proves E.3.** CSG fixtures", "doneWhen": "Expected brushes", "done": false}, {"id": "TE.3", "task": "**Proves E.4.** Generated definitions against Ritual's SDK definitions", "doneWhen": "Differences listed and justified", "done": false}, {"id": "TE.4", "task": "**Proves E.6.** Terrain edits on fixtures", "doneWhen": "Valid for Track C", "done": false}, {"id": "TE.5", "task": "**Proves E.9.** Play from the editor", "doneWhen": "The game loads the compiled map", "done": false}], "audit": [{"id": "AE.1", "task": "No TrenchBroom code copied; design notes cite its manual", "done": false}, {"id": "SE", "task": "Standard audit S1–S10 complete; record written to `Docs/audit-track-e.md`", "done": false}], "gate": "**Exit gate:** TE.1–TE.5 pass."}, {"id": "10-risks", "kind": "prose", "title": "10. Risk register", "md": "| Risk | Effect | Mitigation |\n| --- | --- | --- |\n| **Licence (D12).** The Swift game modules are translations of Ritual's SDK code, whose own terms restrict derivative works | A takedown or a dispute | Recorded here at the owner's decision; the README credits the SDK; release stays source-only |\n| No level runs until Phase 10 | Late discovery of integration faults | `TestGame` in Phase 7; replayed call streams for phases 12–16; per-phase captures |\n| Translator misreads Ritual's macros | Wrong event specs everywhere | `--check` against the source; T8.1 counts; dispatch coverage test |\n| `actor.cpp` and `player.cpp` size | Long phases, files over the limit | Split by concern; recorded runs per behaviour |\n| Float differences break bit-exact state | False parity failures | `-ffp-contract=off` reference; C operation order in maths; any accepted difference goes in `DIFFERENCES.md` |\n| Editor size | Track E outgrows the port | Tracks never hold up 1.0; editor chunks are scoped to the must-haves |\n| Compiler parity with ubermap | Retail BSPs not reproducible exactly | Structural and sampled comparisons with stated tolerances (Track C) |\n| Test creep | Gates grow slow | §7.3: each phase tests only its own chunks; `.long` tags |"}, {"id": "11-ledger", "kind": "prose", "title": "11. Deferred-test ledger", "md": "| Id | Test | Needs | Reason |\n| --- | --- | --- | --- |\n| — | None yet | — | — |\n\nA row is added when a test is marked `.disabled(\"Needs Phase N\")`, and removed when Phase N's gate re-enables it."}, {"id": "12-decisions", "kind": "prose", "title": "12. Decision log", "md": "All decided by the owner on 18 December 2026.\n\n| # | Decision |\n| --- | --- |\n| D1 | **Native Swift game only.** No C++ in any build. A translator generates classes, events, responses and `Archive` skeletons; behaviour is ported by hand; comparison is out of process |\n| D2 | **Translator output is generated once and committed,** held to every standard; `--check` catches drift |\n| D3 | **Fork SwiftQuake3 at `4fb5502`,** tracked in `Docs/UPSTREAM.md` |\n| D4 | **Engine first.** Phases 12–16 run alongside 8–11 by replaying captured call streams |\n| D5 | **Tools of both kinds,** each alongside the port as soon as its modules exist; none holds up 1.0 |\n| D6 | **Map editor: TrenchBroom's design, not its code,** with ÜberRadiant's F.A.K.K.² features; Swift 6.4, Metal 4, SwiftUI menus; GPL-2.0-or-later. Must-haves: terrain, live TIKI entities, paths and scripts, play from editor |\n| D7 | **Map compiler: id's GPL q3map ported and extended** for BSP12 and terrain; oracle `swamp1` and `homes2evil` |\n| D8 | **Entity definitions generated** from the class registry and QUAKED comments; `.def` and `.fgd`; cross-checked with Ritual's SDK |\n| D9 | **Two apps** (game and editor) plus `fakktool` |\n| D10 | **Saves compatible both ways,** byte-identical |\n| D11 | **Bit-exact game state;** frames and sound within tolerance |\n| D12 | **GPL-2.0-or-later throughout;** the licence risk is recorded |\n| D13 | **SwiftUI for the editor, tools, launcher and settings;** in-game menus stay `.urc` |\n| D14 | **MP3 via AudioToolbox** |\n| D15 | **Spatial sound by Ritual's Sound System doc** and alias distances; the reference's back ends for comparison only |\n| D16 | **Repository** `Jenavieve-Rose/SwiftF.A.K.K.2` in `Developer/SwiftFAKK2_Mac/` |\n| D17 | **Each phase tests only what it completed;** long tests are `.long` and owner-run (§7.3) |"}, {"id": "13-appendices", "kind": "prose", "title": "13. Appendices", "md": "### A. Sizes\n\n| Part | Lines | Note |\n| --- | --- | --- |\n| Ritual `fgame` | 134,562 | Largest: `actor.cpp` 12,449, `player.cpp` 11,389, `behavior.cpp` 7,898 |\n| Ritual `cgame` | 25,168 | `cg_commands.cpp` 6,942 |\n| Ritual `shared` | 21,015 | `listener.cpp` 3,439, `bg_pmove.c` 2,558 |\n| SwiftQuake3 modules kept | about 72,000 | Of about 160,000 |\n| Expected SwiftF.A.K.K.² game | about 150,000 Swift | Generated tables save an estimated 15,000–20,000 hand-written lines |\n| Map editor and compiler | about 40,000–60,000 Swift | Estimate; refined at the start of each track |\n\n### B. ÜberTools GDK 1.0.0 inventory (unpacked 18 December 2026, never run)\n\nThe installer holds `EF2GDK.msi` (dated 18 August 2003). Its cabinet has 107 files, **binaries and documentation only, no source**, so D6 and D7 stand:\n\n* ÜberRadiant (`Radiant.EXE`, 1.8 MB, MFC) and `games.ini` for Elite Force II, Quake III and Elite Force, with ubermap build commands (`ubermap`, `-vis`, `-light`).\n* `ubermap` (BSP, vis, light), `bspc` (bot navigation), `lipsync` 1.0 (Ritual, 1999), `fontgen` (RitualFont), `LODTweak`, `dlgedit` (dialogue editor), 3ds Max plug-ins (`morpher.dlm` and exporters), Miles Sound System 6.5e.\n* 37 HTML pages of GDK documentation, 3 sample `.map` files, editor textures (`radiant.pk3`), images and Radiant colour themes.\n\n### C. Where things are\n\n* Port plan draft 1 and the decisions: `FAKK2_Mac/SwiftFAKK2-Port-Plan.md` (now a pointer to this page).\n* Oracle: the reference source at `f9855bd`.\n* Basis: `Quake3_Mac/SwiftQuake3` at `4fb5502`."}], "savedAt": "2026-12-18T12:00:00Z"}</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script id="app-script">(function () {
+  "use strict";
+  var PAGE_TITLE = 'SwiftF.A.K.K.² Design';
+  var EYEBROW = 'Design document · Heavy Metal: F.A.K.K.² in Swift 6.4 on Apple Silicon';
+  var FONTS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap';
+  var MARKED = 'https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js';
+  var SCRIPT_END = '</' + 'script>';
+
+  var state = JSON.parse(document.getElementById('state').textContent);
+  var app = document.getElementById('app');
+  var artifact = null;          // namespace once the viewer grants it
+  var writable = false;         // becomes true when the namespace resolves; false after a read-only rejection
+  var editing = {};             // section id -> draft
+  var saveTimer = null;
+  var status = { kind: 'idle', text: 'Connecting…' };
+  var openOnly = false;
+  try { openOnly = localStorage.getItem('sf2-open-only') === '1'; } catch (e) { /* storage unavailable */ }
+
+  // ---------------------------------------------------------------- text helpers
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function safeHref(href) {
+    href = String(href || '');
+    return /^https:\/\//i.test(href) || /^#[A-Za-z0-9_-]+$/.test(href) ? href : null;
+  }
+  // A ```layers block draws the module stack: one line per layer, "Layer | Module: what it does | Module: …".
+  function layersHtml(src) {
+    var h = '<div class="layers" role="img" aria-label="Module layers, top to bottom; each layer depends only on the layers below it">';
+    String(src || '').split('\n').forEach(function (line) {
+      var parts = line.split('|').map(function (p) { return p.trim(); }).filter(Boolean);
+      if (parts.length < 2) { return; }
+      h += '<div class="layer"><div class="layer-name">' + esc(parts[0]) + '</div><div class="layer-mods">';
+      parts.slice(1).forEach(function (p) {
+        var cut = p.indexOf(':');
+        var name = cut < 0 ? p : p.slice(0, cut).trim();
+        var what = cut < 0 ? '' : p.slice(cut + 1).trim();
+        h += '<div class="mod"><b>' + esc(name) + '</b>' + (what ? '<span>' + esc(what) + '</span>' : '') + '</div>';
+      });
+      h += '</div></div>';
+    });
+    return h + '</div>';
+  }
+  var renderer = null;
+  function setupMarked() {
+    if (!window.marked || renderer) { return; }
+    renderer = new window.marked.Renderer();
+    renderer.html = function (html) { return esc(typeof html === 'string' ? html : (html && html.text) || ''); };
+    renderer.image = function (href, title, text) { return esc(typeof href === 'object' ? href.text : text); };
+    renderer.link = function (href, title, text) {
+      if (typeof href === 'object' && href) { text = href.text; title = href.title; href = href.href; }
+      var ok = safeHref(href);
+      if (!ok) { return '<span>' + text + '</span>'; }
+      return ok.charAt(0) === '#' ? '<a href="' + esc(ok) + '">' + text + '</a>' : '<a href="' + esc(ok) + '" target="_blank" rel="noopener">' + text + '</a>';
+    };
+    renderer.code = function (code, lang) {
+      if (typeof code === 'object' && code) { lang = code.lang; code = code.text; }
+      if ((lang || '').trim() === 'layers') { return layersHtml(code); }
+      return '<pre><code>' + esc(code) + '</code></pre>';
+    };
+    renderer.table = function (header, body) {
+      if (typeof header === 'object' && header && header.header) { return false; }
+      return '<div class="scroll"><table><thead>' + header + '</thead><tbody>' + body + '</tbody></table></div>';
+    };
+  }
+  function md(src) {
+    setupMarked();
+    if (renderer) {
+      try { return window.marked.parse(String(src || ''), { renderer: renderer, gfm: true, async: false }); } catch (e) { /* fall through */ }
+    }
+    return String(src || '').split(/\n{2,}/).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('');
+  }
+  function inline(src) {
+    setupMarked();
+    if (renderer) {
+      try { return window.marked.parseInline(String(src || ''), { renderer: renderer, async: false }); } catch (e) { /* fall through */ }
+    }
+    return esc(src);
+  }
+
+  // ---------------------------------------------------------------- counts
+  function lists() { return [['chunks', 'Chunks'], ['tests', 'Tests'], ['audit', 'Audit']]; }
+  function tally(sec) {
+    var done = 0, total = 0;
+    lists().forEach(function (l) { (sec[l[0]] || []).forEach(function (it) { total++; if (it.done) { done++; } }); });
+    return { done: done, total: total };
+  }
+  function totals() {
+    var t = { chunks: [0, 0], tests: [0, 0], audit: [0, 0] };
+    state.sections.forEach(function (s) {
+      if (s.kind !== 'phase') { return; }
+      ['chunks', 'tests', 'audit'].forEach(function (k) { (s[k] || []).forEach(function (it) { t[k][1]++; if (it.done) { t[k][0]++; } }); });
+    });
+    return t;
+  }
+  function pct(a, b) { return b ? Math.round(100 * a / b) : 0; }
+
+  // ---------------------------------------------------------------- render
+  function render() {
+    var scrollY = window.scrollY;
+    var t = totals();
+    var h = '<div class="wrap">';
+    h += '<aside class="index" aria-label="Contents and progress">';
+    h += '<div class="totals">';
+    [['chunks', 'Chunks'], ['tests', 'Tests'], ['audit', 'Audit items']].forEach(function (k) {
+      var v = t[k[0]];
+      h += '<div class="row"><span>' + k[1] + '</span><span>' + v[0] + ' / ' + v[1] + '</span></div>';
+      h += '<div class="bar" role="progressbar" aria-label="' + k[1] + ' done" aria-valuemin="0" aria-valuemax="' + v[1] + '" aria-valuenow="' + v[0] + '"><i style="width:' + pct(v[0], v[1]) + '%"></i></div>';
+    });
+    h += '</div>';
+    h += '<div class="controls">';
+    h += '<label class="toggle"><input type="checkbox" id="open-only"' + (openOnly ? ' checked' : '') + '> Show open items only</label>';
+    h += '<div class="status" id="save-status" data-kind="' + esc(status.kind) + '" role="status">' + esc(status.text) + '</div>';
+    h += '</div>';
+    h += '<ul class="nav">';
+    state.sections.forEach(function (s) {
+      if (s.kind === 'phase') {
+        var c = tally(s);
+        h += '<li class="phase"><a href="#' + esc(s.id) + '"><span>' + esc(s.title.replace(/ — .*/, '')) + ' · ' + esc(s.title.replace(/^(Phase \d+|Track [A-Z]) — /, '')) + '</span><span class="count' + (c.total && c.done === c.total ? ' full' : '') + '">' + c.done + '/' + c.total + '</span></a></li>';
+      } else {
+        h += '<li><a href="#' + esc(s.id) + '"><span>' + esc(s.title) + '</span><span></span></a></li>';
+      }
+    });
+    h += '</ul></aside>';
+
+    h += '<main>';
+    h += '<header class="hero"><div class="eyebrow">' + esc(EYEBROW) + '</div><h1>' + esc(state.title) + '</h1>';
+    h += '<div class="md">' + md(state.intro) + '</div>';
+    if (state.savedAt) { h += '<p class="notice">Last saved from this page ' + esc(new Date(state.savedAt).toLocaleString()) + '.</p>'; }
+    h += '</header>';
+    state.sections.forEach(function (s) { h += s.kind === 'phase' ? phaseHtml(s) : proseHtml(s); });
+    h += '</main></div>';
+    app.innerHTML = h;
+    window.scrollTo(0, scrollY);
+  }
+
+  function editButton(s) {
+    if (!writable) { return ''; }
+    return editing[s.id] ? '' : '<button class="btn quiet" data-act="edit" data-sec="' + esc(s.id) + '">Edit</button>';
+  }
+
+  function proseHtml(s) {
+    var h = '<section class="card" id="' + esc(s.id) + '"><div class="sec-head"><h2>' + esc(s.title) + '</h2>' + editButton(s) + '</div>';
+    if (editing[s.id]) {
+      var d = editing[s.id];
+      h += '<label class="notice" for="edit-title-' + esc(s.id) + '">Heading</label><div class="edit-row" style="grid-template-columns:1fr"><input id="edit-title-' + esc(s.id) + '" data-field="title" data-sec="' + esc(s.id) + '" value="' + esc(d.title) + '"></div>';
+      h += '<label class="notice" for="edit-md-' + esc(s.id) + '">Text (Markdown)</label><textarea id="edit-md-' + esc(s.id) + '" data-field="md" data-sec="' + esc(s.id) + '">' + esc(d.md) + '</textarea>';
+      h += editActions(s);
+    } else {
+      h += '<div class="md">' + md(s.md) + '</div>';
+    }
+    return h + '</section>';
+  }
+
+  function phaseHtml(s) {
+    var c = tally(s);
+    var h = '<section class="card" id="' + esc(s.id) + '"><div class="sec-head"><h2>' + esc(s.title) + '</h2><span class="meta">' + c.done + ' of ' + c.total + ' checked</span>' + editButton(s) + '</div>';
+    h += '<div class="bar"><i style="width:' + pct(c.done, c.total) + '%"></i></div>';
+    if (editing[s.id]) {
+      var d = editing[s.id];
+      h += '<label class="notice" for="edit-md-' + esc(s.id) + '">Goal and notes (Markdown)</label><textarea id="edit-md-' + esc(s.id) + '" data-field="md" data-sec="' + esc(s.id) + '" style="min-height:120px">' + esc(d.md) + '</textarea>';
+      lists().forEach(function (l) {
+        h += '<h3>' + l[1] + '</h3>';
+        (d[l[0]] || []).forEach(function (it, i) {
+          h += '<div class="edit-row">';
+          h += '<input aria-label="' + l[1] + ' id" data-sec="' + esc(s.id) + '" data-list="' + l[0] + '" data-idx="' + i + '" data-key="id" id="e-' + esc(s.id) + '-' + l[0] + '-' + i + '-id" value="' + esc(it.id) + '">';
+          h += '<input aria-label="Task" data-sec="' + esc(s.id) + '" data-list="' + l[0] + '" data-idx="' + i + '" data-key="task" id="e-' + esc(s.id) + '-' + l[0] + '-' + i + '-task" value="' + esc(it.task) + '">';
+          h += l[0] === 'audit' ? '<span></span>' : '<input aria-label="Done when" data-sec="' + esc(s.id) + '" data-list="' + l[0] + '" data-idx="' + i + '" data-key="doneWhen" id="e-' + esc(s.id) + '-' + l[0] + '-' + i + '-when" value="' + esc(it.doneWhen || '') + '">';
+          h += '<button class="btn quiet" data-act="remove" data-sec="' + esc(s.id) + '" data-list="' + l[0] + '" data-idx="' + i + '" aria-label="Remove ' + esc(it.id) + '">Remove</button>';
+          h += '</div>';
+        });
+        h += '<div><button class="btn" data-act="add" data-sec="' + esc(s.id) + '" data-list="' + l[0] + '">Add ' + (l[0] === 'chunks' ? 'chunk' : l[0] === 'tests' ? 'test' : 'audit item') + '</button></div>';
+      });
+      h += '<label class="notice" for="edit-gate-' + esc(s.id) + '">Exit gate (Markdown)</label><textarea id="edit-gate-' + esc(s.id) + '" data-field="gate" data-sec="' + esc(s.id) + '" style="min-height:70px">' + esc(d.gate) + '</textarea>';
+      h += editActions(s);
+      return h + '</section>';
+    }
+    if (s.md) { h += '<div class="md">' + md(s.md) + '</div>'; }
+    lists().forEach(function (l) {
+      var items = s[l[0]] || [];
+      var done = items.filter(function (it) { return it.done; }).length;
+      h += '<div class="list-head"><h3>' + l[1] + '</h3><span class="meta">' + done + '/' + items.length + '</span></div>';
+      var shown = items.filter(function (it) { return !openOnly || !it.done; });
+      if (!shown.length) {
+        h += '<p class="empty-note">' + (items.length ? 'All ' + items.length + ' checked.' : 'None yet.') + '</p>';
+        return;
+      }
+      h += '<div class="list">';
+      items.forEach(function (it, i) {
+        if (openOnly && it.done) { return; }
+        var cid = 'chk-' + s.id + '-' + l[0] + '-' + i;
+        h += '<div class="item' + (it.done ? ' done' : '') + '">';
+        h += '<input type="checkbox" id="' + esc(cid) + '" data-act="check" data-sec="' + esc(s.id) + '" data-list="' + l[0] + '" data-idx="' + i + '"' + (it.done ? ' checked' : '') + (writable ? '' : ' disabled') + '>';
+        h += '<label class="id" for="' + esc(cid) + '">' + esc(it.id) + '</label>';
+        h += '<div class="body"><div class="task">' + inline(it.task) + '</div>' + (it.doneWhen ? '<div class="when">' + inline(it.doneWhen) + '</div>' : '') + '</div>';
+        h += '</div>';
+      });
+      h += '</div>';
+    });
+    if (s.gate) { h += '<div class="md">' + md(s.gate) + '</div>'; }
+    return h + '</section>';
+  }
+
+  function editActions(s) {
+    return '<div class="edit-actions"><button class="btn primary" data-act="save" data-sec="' + esc(s.id) + '">Save section</button><button class="btn" data-act="cancel" data-sec="' + esc(s.id) + '">Cancel</button></div>';
+  }
+
+  function setStatus(kind, text) {
+    status = { kind: kind, text: text };
+    var el = document.getElementById('save-status');
+    if (el) { el.dataset.kind = kind; el.textContent = text; }
+  }
+
+  // ---------------------------------------------------------------- saving
+  // The page is its own record: saving republishes this whole document with the new state inside it.
+  function buildDocument() {
+    var style = document.getElementById('page-style').textContent;
+    var script = document.getElementById('app-script').textContent;
+    var search = null;
+    var json = JSON.stringify(state).replace(/</g, '\\u003c');
+    return '<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
+      '<title>' + esc(PAGE_TITLE) + '</title>\n' +
+      '<link rel="stylesheet" href="' + FONTS + '">\n' +
+      '<style id="page-style">' + style + '</style>\n</head>\n<body>\n' +
+      '<div id="app"><div class="wrap"><main><p class="notice">Loading the design document…</p></main></div></div>\n' +
+      '<script type="application/json" id="state">' + json + SCRIPT_END + '\n' +
+      '<script src="' + MARKED + '">' + SCRIPT_END + '\n' +
+      '<script id="app-script">' + script + SCRIPT_END + '\n' +
+      '</body>\n</html>\n';
+  }
+
+  function scheduleSave() {
+    if (!writable) { return; }
+    setStatus('pending', 'Unsaved changes…');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 1200);
+  }
+
+  function save() {
+    clearTimeout(saveTimer);
+    if (!artifact || !writable) { return; }
+    state.savedAt = new Date().toISOString();
+    setStatus('pending', 'Saving…');
+    artifact.publish(buildDocument()).then(function () {
+      setStatus('saved', 'Saved for everyone.');
+    }, function (err) {
+      var code = err && err.code;
+      if (code === 'conflict') {
+        setStatus('pending', 'Someone saved a newer version; loading it.');
+      } else if (code === 'not_writer' || code === 'not_granted' || code === 'consent_required' || code === 'not_declared') {
+        writable = false;
+        setStatus('idle', 'Read-only: you can view this page but not change it.');
+        render();
+      } else if (code === 'rate_limited') {
+        setStatus('error', 'Saving too often; your change will go with the next one.');
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(save, 8000);
+      } else {
+        setStatus('error', 'Could not save (' + (code || 'error') + '). Your change is still on this page; check another box or press Save to try again.');
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------- events
+  function find(id) { for (var i = 0; i < state.sections.length; i++) { if (state.sections[i].id === id) { return state.sections[i]; } } return null; }
+
+  app.addEventListener('change', function (e) {
+    var el = e.target;
+    if (el.id === 'open-only') {
+      openOnly = el.checked;
+      try { localStorage.setItem('sf2-open-only', openOnly ? '1' : '0'); } catch (err) { /* storage unavailable */ }
+      render();
+      return;
+    }
+    if (el.dataset.act === 'check') {
+      var s = find(el.dataset.sec);
+      if (!s) { return; }
+      s[el.dataset.list][+el.dataset.idx].done = el.checked;
+      render();
+      scheduleSave();
+    }
+  });
+
+  app.addEventListener('input', function (e) {
+    var el = e.target;
+    var d = el.dataset.sec && editing[el.dataset.sec];
+    if (!d) { return; }
+    if (el.dataset.field) { d[el.dataset.field] = el.value; }
+    else if (el.dataset.list) { d[el.dataset.list][+el.dataset.idx][el.dataset.key] = el.value; }
+  });
+
+  app.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el || el.dataset.act === 'check') { return; }
+    var id = el.dataset.sec, s = find(id);
+    if (!s) { return; }
+    var act = el.dataset.act;
+    if (act === 'edit') {
+      editing[id] = JSON.parse(JSON.stringify(s));
+      render();
+      var first = document.getElementById(s.kind === 'phase' ? 'edit-md-' + id : 'edit-title-' + id);
+      if (first) { first.focus(); }
+    } else if (act === 'cancel') {
+      delete editing[id];
+      render();
+    } else if (act === 'add') {
+      var list = editing[id][el.dataset.list];
+      var prefix = el.dataset.list === 'chunks' ? (s.phase + '.') : el.dataset.list === 'tests' ? ('T' + s.phase + '.') : ('A' + s.phase + '.');
+      list.push({ id: prefix + (list.length + 1), task: '', doneWhen: '', done: false });
+      render();
+    } else if (act === 'remove') {
+      editing[id][el.dataset.list].splice(+el.dataset.idx, 1);
+      render();
+    } else if (act === 'save') {
+      var d = editing[id];
+      ['title', 'md', 'gate', 'chunks', 'tests', 'audit'].forEach(function (k) { if (k in d) { s[k] = d[k]; } });
+      ['chunks', 'tests', 'audit'].forEach(function (k) {
+        if (s[k]) { s[k] = s[k].filter(function (it) { return String(it.id).trim() || String(it.task).trim(); }); }
+      });
+      delete editing[id];
+      render();
+      save();
+    }
+  });
+
+  // ---------------------------------------------------------------- start
+  render();
+  setStatus('idle', 'Read-only copy of the design document.');
+  render();
+  window.addEventListener('load', function () { render(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# XcodeGen spec: the source of truth for SwiftFAKK2.xcodeproj (design doc chunk 0.4, from SwiftQuake3's D-7).
+# Regenerate with `xcodegen generate`; the generated project is committed, and Scripts/verify.sh checks it.
+name: SwiftFAKK2
+options:
+  bundleIdPrefix: org.swiftfakk2
+  deploymentTarget:
+    macOS: "27.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+packages:
+  SwiftFAKK2Engine:
+    path: Engine
+settings:
+  base:
+    # Apple Silicon only, Swift 6 mode on the Swift 6.4 toolchain, strict concurrency and memory safety,
+    # warnings as errors (design doc section 5).
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: NO
+    MACOSX_DEPLOYMENT_TARGET: "27.0"
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_STRICT_MEMORY_SAFETY: YES
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    GCC_TREAT_WARNINGS_AS_ERRORS: YES
+    SWIFT_UPCOMING_FEATURE_EXISTENTIAL_ANY: YES
+    SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY: YES
+    SWIFT_UPCOMING_FEATURE_INFER_ISOLATED_CONFORMANCES: YES
+    SWIFT_UPCOMING_FEATURE_NONISOLATED_NONSENDING_BY_DEFAULT: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    # Players build from source; no Developer ID signing.
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "-"
+    DEVELOPMENT_TEAM: ""
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: 1
+targets:
+  SwiftFAKK2:
+    type: application
+    platform: macOS
+    sources:
+      - App
+      # The GPL and the source notice travel with every built app.
+      - path: LICENSE
+        buildPhase: resources
+      - path: NOTICE
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.swiftfakk2.SwiftFAKK2
+        PRODUCT_NAME: SwiftFAKK2
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: "SwiftF.A.K.K.²"
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.action-games
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Based on Heavy Metal: F.A.K.K.² by Ritual Entertainment and Quake III Arena by id Software. GPL-2.0-or-later; see LICENSE and NOTICE."
+        ENABLE_HARDENED_RUNTIME: YES
+        # The player's data folder is arbitrary, so the App Sandbox is off (SwiftQuake3's D-8).
+        ENABLE_APP_SANDBOX: NO
+    # Phase 0: no engine module holds code yet; each phase adds the products the app uses.
+    dependencies: []
+  FAKKEditor:
+    type: application
+    platform: macOS
+    sources:
+      - Editor
+      - path: LICENSE
+        buildPhase: resources
+      - path: NOTICE
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.swiftfakk2.FAKKEditor
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Part of SwiftF.A.K.K.². GPL-2.0-or-later; see LICENSE and NOTICE."
+        ENABLE_HARDENED_RUNTIME: YES
+        ENABLE_APP_SANDBOX: NO
+    dependencies: []
+schemes:
+  SwiftFAKK2:
+    build:
+      targets:
+        SwiftFAKK2: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: false
+      # Tests run under Metal API and shader validation (SwiftQuake3's metal.md rule).
+      environmentVariables:
+        MTL_DEBUG_LAYER: "1"
+        MTL_SHADER_VALIDATION: "1"
+      targets:
+        - package: SwiftFAKK2Engine/FAKKTestSupportTests
+    archive:
+      config: Release
+  FAKKEditor:
+    build:
+      targets:
+        FAKKEditor: all
+    run:
+      config: Debug
+    archive:
+      config: Release
+  # fakktool is the package's executable product; Xcode lists it as a scheme of the package, and
+  # Scripts/verify.sh builds and runs it with SwiftPM.

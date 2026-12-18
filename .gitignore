@@ -1,0 +1,43 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Build output
+.build/
+.swiftpm/
+DerivedData/
+build/
+*.xcresult
+xcuserdata/
+*.xcuserstate
+
+# Retail game data, Ritual's binaries and the ÜberTools GDK are never committed (audits A0.1, S9)
+*.pk3
+*.bsp
+*.tik
+*.cik
+*.skb
+*.ska
+*.tan
+*.ftx
+*.scr
+*.urc
+*.mp3
+*.wav
+*.lip
+*.dll
+*.exe
+*.msi
+*.cab
+fakk/
+Heavy Metal - FAKK 2/
+
+# Pinned synthetic fixtures (not retail data) stay tracked
+!Engine/Tests/**/Fixtures/**
+
+# The comparison build and its captures
+Reference/build/
+Reference/captures/
+
+# macOS
+.DS_Store
+
+# Python bytecode from the Reference scripts
+__pycache__/
